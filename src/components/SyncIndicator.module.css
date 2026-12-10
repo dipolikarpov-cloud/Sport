@@ -2,16 +2,39 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  border: none;
   border-radius: 50%;
   background: var(--surface-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
+  background: var(--text-secondary);
+  opacity: 0.5;
+}
+
+.ok {
+  background: var(--success);
+  opacity: 1;
+}
+
+.pending {
+  background: var(--warning);
+  opacity: 1;
+}
+
+.error {
+  background: var(--danger);
+  opacity: 1;
+}
+
+.off {
   background: var(--text-secondary);
   opacity: 0.5;
 }

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { db } from '../../db/db'
 import { upsertProfile } from '../../db/repos/profileRepo'
 import { addMeasurement } from '../../db/repos/bodyMeasurementsRepo'
 import { importAll } from '../../db/importExport'
@@ -6,6 +7,8 @@ import { parseBackup } from '../../domain/backup'
 import { isReasonableBirthDate, todayLocalDate } from '../../domain/date'
 import { parseDecimalInput } from '../../domain/parse'
 import { LEVEL_LABELS, SEX_LABELS } from '../../domain/labels'
+import { saveSyncConfig } from '../../sync/secrets'
+import { pullOnly } from '../../sync/controller'
 import type { Level, Sex } from '../../domain/types'
 import Button from '../../ui/Button'
 import Field from '../../ui/Field'
@@ -57,8 +60,35 @@ export default function Onboarding() {
   const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
+  const [restoring, setRestoring] = useState(false)
+  const [syncToken, setSyncToken] = useState('')
+  const [syncOwner, setSyncOwner] = useState('')
+  const [syncRepo, setSyncRepo] = useState('')
+  const [syncBusy, setSyncBusy] = useState(false)
+
   function setField<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }))
+  }
+
+  async function handleRestore() {
+    if (!syncToken.trim() || !syncOwner.trim() || !syncRepo.trim()) {
+      setError('Введите токен, владельца и имя репозитория')
+      return
+    }
+    setError(null)
+    setSyncBusy(true)
+    try {
+      await saveSyncConfig({ token: syncToken.trim(), owner: syncOwner, repo: syncRepo, branch: 'main' })
+      const ok = await pullOnly()
+      if (!ok) {
+        setError('Не удалось восстановить данные. Проверьте токен и имя репозитория.')
+      } else if ((await db.profile.toCollection().first()) == null) {
+        setError('В репозитории нет данных (нет profile.json).')
+      }
+      // при успехе профиль появится — онбординг сам сменится на вкладки
+    } finally {
+      setSyncBusy(false)
+    }
   }
 
   async function finish() {
@@ -118,14 +148,61 @@ export default function Onboarding() {
       <div className={styles.body}>
         {step === 0 && (
           <div className={styles.welcome}>
-            <h1 className={styles.title}>Добро пожаловать</h1>
-            <p className={styles.subtitle}>
-              Личный дневник тренировок и питания. Начнём с пары вопросов.
-            </p>
-            <Button full onClick={() => setStep(1)}>Начать</Button>
-            <Button full variant="secondary" onClick={() => fileRef.current?.click()}>
-              Импортировать из файла
-            </Button>
+            {restoring ? (
+              <>
+                <h1 className={styles.title}>Восстановить из репозитория</h1>
+                <p className={styles.subtitle}>
+                  Введите токен и адрес репозитория данных — приложение скачает и восстановит ваши данные.
+                </p>
+                <Field label="Токен">
+                  <input
+                    type="password"
+                    className="formControl"
+                    value={syncToken}
+                    onChange={(e) => setSyncToken(e.target.value)}
+                    placeholder="github_pat_…"
+                    autoComplete="off"
+                    autoFocus
+                  />
+                </Field>
+                <Field label="Владелец">
+                  <input
+                    className="formControl"
+                    value={syncOwner}
+                    onChange={(e) => setSyncOwner(e.target.value)}
+                    placeholder="dipolikarpov-cloud"
+                  />
+                </Field>
+                <Field label="Репозиторий">
+                  <input
+                    className="formControl"
+                    value={syncRepo}
+                    onChange={(e) => setSyncRepo(e.target.value)}
+                    placeholder="Sport-Data"
+                  />
+                </Field>
+                <Button full onClick={() => void handleRestore()} disabled={syncBusy}>
+                  Восстановить
+                </Button>
+                <Button full variant="secondary" onClick={() => setRestoring(false)}>
+                  Назад
+                </Button>
+              </>
+            ) : (
+              <>
+                <h1 className={styles.title}>Добро пожаловать</h1>
+                <p className={styles.subtitle}>
+                  Личный дневник тренировок и питания. Начнём с пары вопросов.
+                </p>
+                <Button full onClick={() => setStep(1)}>Начать</Button>
+                <Button full variant="secondary" onClick={() => fileRef.current?.click()}>
+                  Импортировать из файла
+                </Button>
+                <Button full variant="secondary" onClick={() => setRestoring(true)}>
+                  Восстановить из репозитория
+                </Button>
+              </>
+            )}
           </div>
         )}
 

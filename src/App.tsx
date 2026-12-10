@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
+import { useEffect } from 'react'
 import { HashRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db/db'
 import { getActiveWorkout } from './db/repos/workoutsRepo'
 import { formatDurationSec, formatRestSec, latestRest, restRemainingSec } from './domain/workouts'
 import { useNow } from './hooks/useNow'
+import { initSync } from './sync/controller'
 import Onboarding from './features/onboarding/Onboarding'
 import BodyScreen from './screens/BodyScreen'
 import WorkoutScreen from './screens/WorkoutScreen'
@@ -177,6 +179,11 @@ function WorkoutBanner() {
 }
 
 export default function App() {
+  // Фоновая синхронизация (debounce, online/visibility).
+  useEffect(() => {
+    initSync()
+  }, [])
+
   // undefined — ещё читаем; null — нет профиля; объект — профиль есть.
   const profile = useLiveQuery(async () => (await db.profile.toCollection().first()) ?? null, [])
 

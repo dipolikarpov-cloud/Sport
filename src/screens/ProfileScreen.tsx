@@ -16,6 +16,7 @@ import type { Level, Sex } from '../domain/types'
 import Page from '../components/Page'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
+import SyncSettings from '../features/sync/SyncSettings'
 import styles from './ProfileScreen.module.css'
 
 interface EditForm {
@@ -288,7 +289,7 @@ export default function ProfileScreen() {
 
       <section className={styles.card}>
         <h3 className={styles.sectionTitle}>Синхронизация</h3>
-        <p className={styles.muted}>Синхронизация с GitHub появится на этапе 6.</p>
+        <SyncSettings />
       </section>
     </Page>
   )
