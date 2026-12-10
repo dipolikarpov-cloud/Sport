@@ -9,6 +9,8 @@ import { listCustomExercises, archiveCustomExercise } from '../db/repos/customEx
 import { combineExercises, exercisesForGroup, groupName } from '../domain/catalog'
 import type { Exercise } from '../domain/types'
 import ExerciseEditor from '../features/exercises/ExerciseEditor'
+import { getProfile } from '../db/repos/profileRepo'
+import BodyDiagram, { type BodyView } from '../features/anatomy/BodyDiagram'
 import styles from './BodyScreen.module.css'
 
 type View = 'groups' | 'group' | 'editor'
@@ -18,6 +20,10 @@ export default function BodyScreen() {
   const [view, setView] = useState<View>('groups')
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
   const [editing, setEditing] = useState<Exercise | undefined>(undefined)
+  const profile = useLiveQuery(() => getProfile(), [])
+  const [bodyView, setBodyView] = useState<BodyView>('front')
+  const [pickedId, setPickedId] = useState<string | null>(null)
+  const [showList, setShowList] = useState(false)
 
   const catalog = combineExercises(builtinExercises, customExercises ?? [])
 
@@ -91,10 +97,47 @@ export default function BodyScreen() {
 
   return (
     <Page title="Тело" action={<StatsLink to="/stats/body" />}>
-      <Button full onClick={startCreate}>
-        + Своё упражнение
-      </Button>
-      <ul className={styles.list}>
+      <div className={styles.segment} role="group" aria-label="Вид тела">
+        {(['front', 'back'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={bodyView === v}
+            className={bodyView === v ? styles.segOn : styles.segOff}
+            onClick={() => setBodyView(v)}
+          >
+            {v === 'front' ? 'Спереди' : 'Сзади'}
+          </button>
+        ))}
+      </div>
+      <BodyDiagram
+        sex={profile?.sex ?? 'male'}
+        view={bodyView}
+        selectedId={pickedId ?? undefined}
+        onSelect={setPickedId}
+      />
+      {pickedId ? (
+        <div className={styles.picked}>
+          <span>
+            {groupName(muscleGroups, pickedId)}: {exercisesForGroup(catalog, pickedId).length}
+          </span>
+          <Button
+            onClick={() => {
+              setSelectedGroupId(pickedId)
+              setView('group')
+            }}
+          >
+            Упражнения
+          </Button>
+        </div>
+      ) : (
+        <p className={styles.hint}>Нажмите на группу мышц, чтобы увидеть упражнения.</p>
+      )}
+      {!profile && <p className={styles.hint}>Пол не задан в профиле, показан мужской силуэт.</p>}
+      <button type="button" className={styles.back} onClick={() => setShowList((v) => !v)}>
+        {showList ? 'Скрыть список групп' : 'Все группы списком'}
+      </button>
+      {showList && <ul className={styles.list}>
         {muscleGroups.map((g) => (
           <li key={g.id}>
             <button
@@ -110,7 +153,7 @@ export default function BodyScreen() {
             </button>
           </li>
         ))}
-      </ul>
+      </ul>}
     </Page>
   )
 }
