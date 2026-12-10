@@ -190,12 +190,13 @@
   color: var(--text-secondary);
 }
 
+/* Подход: номер | кг | повторы | галочка в одну строку на телефоне */
 .setRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr) 52px;
   align-items: center;
   gap: 6px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
+  margin-bottom: 10px;
 }
 
 .setDone {
@@ -213,11 +214,13 @@
 .fieldGroup {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .stepBtn {
-  width: 40px;
+  flex: 0 0 34px;
+  width: 34px;
   height: 48px;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -230,18 +233,25 @@
 }
 
 .setInput {
-  width: 76px;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
   font: inherit;
   font-size: 20px;
   font-weight: 700;
   min-height: 48px;
-  padding: 10px 6px;
+  padding: 10px 2px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+.setInput::placeholder {
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .doneBtn {
@@ -263,6 +273,7 @@
 }
 
 .setMeta {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -309,7 +320,7 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .exActions > * {
@@ -367,7 +378,7 @@
 .summary {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 16px;
   margin-bottom: 16px;
 }

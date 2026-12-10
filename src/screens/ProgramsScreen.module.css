@@ -26,7 +26,7 @@
 
 .card {
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--surface);
   padding: 12px;
   margin-bottom: 12px;
@@ -86,7 +86,7 @@
 
 .viewDay {
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--surface);
   padding: 12px;
   margin-bottom: 12px;
