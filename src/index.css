@@ -1,14 +1,14 @@
 /*
  * Тема и палитра.
  * Тема (data-theme): dark (по умолчанию) | light | system.
- * Палитра (data-palette): по умолчанию — бирюзовая; варианты: violet, sky.
  * Цвета акцента задаются парами --p-dark / --p-light: первый для тёмной темы,
  * второй для светлой (на белом нужен более тёмный оттенок).
  */
 
 :root {
-  --p-dark: #2dd4bf;
-  --p-light: #0f766e;
+  /* Небесная палитра */
+  --p-dark: #38bdf8;
+  --p-light: #0369a1;
 
   /* Тёмная тема — по умолчанию */
   color-scheme: dark;
@@ -93,17 +93,6 @@
     --accent-contrast: #07141a;
     --tab-inactive: #7b8798;
   }
-}
-
-/* Варианты палитры (показываются через data-palette) */
-:root[data-palette='violet'] {
-  --p-dark: #a78bfa;
-  --p-light: #6d28d9;
-}
-
-:root[data-palette='sky'] {
-  --p-dark: #38bdf8;
-  --p-light: #0369a1;
 }
 
 * {
