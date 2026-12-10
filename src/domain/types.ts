@@ -35,7 +35,7 @@ export interface MuscleGroup {
 }
 
 export type ExerciseMetric = 'weight_reps' | 'bodyweight_reps' | 'time' | 'distance_time'
-export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight' | string
+export type Equipment = 'barbell' | 'dumbbell' | 'kettlebell' | 'machine' | 'cable' | 'bodyweight' | string
 
 export interface Exercise extends BaseRecord {
   source: 'builtin' | 'custom'
@@ -63,10 +63,16 @@ export interface BuiltinExercise {
   archived?: boolean
 }
 
+// Разминочный подход в плане: отдых после него.
+export interface ProgramWarmup {
+  restSec: number
+}
+
 export interface ProgramExercise {
   id: string
   exerciseId: string
-  sets: number
+  warmups?: ProgramWarmup[] // разминочные подходы перед рабочими
+  sets: number // рабочие подходы
   repsMin: number
   repsMax: number
   restSec: number
@@ -109,6 +115,7 @@ export interface PerformedSet {
   completedAt?: string // нет = подход ещё не выполнен (черновик/плановая строка)
   isExtra: boolean
   isWarmup?: boolean
+  restSecPlanned?: number // отдых после этого подхода по программе
   rpe?: number
 }
 
@@ -117,6 +124,7 @@ export interface SessionExercise {
   exerciseId: string
   exerciseNameSnapshot: string
   plan?: {
+    warmupSets?: number
     sets: number
     repsMin: number
     repsMax: number

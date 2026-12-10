@@ -107,3 +107,33 @@
   text-align: center;
   margin: 12px 0 0;
 }
+
+.category {
+  margin-top: 20px;
+}
+
+.categoryTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.category .list {
+  margin-top: 4px;
+}
+
+.note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}

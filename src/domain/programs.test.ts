@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cloneProgram, emptyProgram, newProgramDay, newProgramExercise } from './programs'
+import { cloneProgram, emptyProgram, formatPlan, newProgramDay, newProgramExercise } from './programs'
 import type { Program } from './types'
 
 function makeProgram(): Program {
@@ -90,5 +90,14 @@ describe('emptyProgram и заготовки', () => {
     expect(d.name).toBe('Верх')
     expect(d.id).toBeTruthy()
     expect(d.exercises).toEqual([])
+  })
+})
+
+describe('formatPlan', () => {
+  it('разминка + рабочие, пустые повторы не показываются', () => {
+    expect(formatPlan({ warmups: [{ restSec: 60 }, { restSec: 120 }], sets: 4, repsMin: 0, repsMax: 0, restSec: 120 })).toBe(
+      '2 разм. + 4 раб. · отдых 1 мин / 2 мин',
+    )
+    expect(formatPlan({ sets: 3, repsMin: 8, repsMax: 12, restSec: 150 })).toBe('3 подх. × 8–12 · отдых 2,5 мин')
   })
 })

@@ -193,7 +193,23 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
 
                 <div className={styles.grid}>
                   <label className={styles.mini}>
-                    Подходы
+                    Разминка
+                    <input
+                      className="formControl"
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      value={ex.warmups?.length ?? 0}
+                      onChange={(e) => {
+                        const n = Math.max(0, Math.min(10, parseInt(e.target.value, 10) || 0))
+                        const cur = ex.warmups ?? []
+                        const warmups = Array.from({ length: n }, (_, i) => cur[i] ?? { restSec: ex.restSec })
+                        patchExercise(day.id, ex.id, { warmups: n > 0 ? warmups : undefined })
+                      }}
+                    />
+                  </label>
+                  <label className={styles.mini}>
+                    Рабочие
                     <input
                       className="formControl"
                       type="number"

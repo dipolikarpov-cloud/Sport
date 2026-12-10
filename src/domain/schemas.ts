@@ -54,6 +54,7 @@ export const programExerciseSchema = z
   .object({
     id: z.string().min(1),
     exerciseId: z.string().min(1),
+    warmups: z.array(z.object({ restSec: z.number().int().nonnegative() })).optional(),
     sets: z.number().int().nonnegative(),
     repsMin: z.number().int().nonnegative(),
     repsMax: z.number().int().nonnegative(),
@@ -93,6 +94,7 @@ export const performedSetSchema = z.object({
   completedAt: iso.optional(),
   isExtra: z.boolean(),
   isWarmup: z.boolean().optional(),
+  restSecPlanned: z.number().int().nonnegative().optional(),
   rpe: z.number().optional(),
 })
 
@@ -102,6 +104,7 @@ export const sessionExerciseSchema = z.object({
   exerciseNameSnapshot: z.string(),
   plan: z
     .object({
+      warmupSets: z.number().int().nonnegative().optional(),
       sets: z.number().int().nonnegative(),
       repsMin: z.number().int().nonnegative(),
       repsMax: z.number().int().nonnegative(),

@@ -14,10 +14,11 @@ const METRIC_LABELS: Record<ExerciseMetric, string> = {
   distance_time: 'Дистанция + время',
 }
 
-const EQUIPMENT_OPTIONS: Equipment[] = ['barbell', 'dumbbell', 'machine', 'cable', 'bodyweight']
+const EQUIPMENT_OPTIONS: Equipment[] = ['bodyweight', 'barbell', 'dumbbell', 'kettlebell', 'machine', 'cable']
 const EQUIPMENT_LABELS: Record<string, string> = {
   barbell: 'Штанга',
   dumbbell: 'Гантели',
+  kettlebell: 'Гиря',
   machine: 'Тренажёр',
   cable: 'Блок / кроссовер',
   bodyweight: 'Свой вес',

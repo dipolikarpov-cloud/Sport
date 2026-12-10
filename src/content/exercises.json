@@ -1,15 +1,1678 @@
 {
-  "schemaVersion": 1,
-  "_comment": "Встроенный каталог упражнений. ПУСТО: наполнить после обсуждения с Дмитрием. Формат записи см. 03-Модель-данных.md (Exercise). id вида 'builtin:<slug>' не менять после релиза.",
-  "_example": {
-    "id": "builtin:<slug>",
-    "source": "builtin",
-    "name": "<название>",
-    "primaryMuscles": ["<muscleGroupId>"],
-    "secondaryMuscles": [],
-    "metric": "weight_reps",
-    "equipment": "<barbell|dumbbell|machine|cable|bodyweight>",
-    "description": "<описание техники>"
+ "schemaVersion": 1,
+ "_comment": "Встроенный каталог упражнений, утверждён Дмитрием 2026-12-10. id 'builtin:<slug>' не менять после релиза. equipment задаёт категорию: bodyweight=собственный вес, barbell/dumbbell=свободный вес, kettlebell=гиря, machine/cable=тренажёры.",
+ "exercises": [
+  {
+   "id": "builtin:push-up",
+   "source": "builtin",
+   "name": "Отжимания от пола",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Середина груди, трицепс"
   },
-  "exercises": []
+  {
+   "id": "builtin:decline-push-up",
+   "source": "builtin",
+   "name": "Отжимания с ногами на возвышении",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Верх груди"
+  },
+  {
+   "id": "builtin:chest-dip",
+   "source": "builtin",
+   "name": "Отжимания на брусьях с наклоном вперёд",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Низ груди"
+  },
+  {
+   "id": "builtin:wide-push-up",
+   "source": "builtin",
+   "name": "Отжимания широким хватом",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Внешняя часть груди"
+  },
+  {
+   "id": "builtin:barbell-bench-press",
+   "source": "builtin",
+   "name": "Жим штанги лёжа",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Середина груди, база"
+  },
+  {
+   "id": "builtin:incline-barbell-press",
+   "source": "builtin",
+   "name": "Жим штанги на наклонной скамье",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Верх груди"
+  },
+  {
+   "id": "builtin:dumbbell-bench-press",
+   "source": "builtin",
+   "name": "Жим гантелей лёжа",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Середина груди, база"
+  },
+  {
+   "id": "builtin:incline-dumbbell-press",
+   "source": "builtin",
+   "name": "Жим гантелей на наклонной скамье",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Верх груди"
+  },
+  {
+   "id": "builtin:dumbbell-fly",
+   "source": "builtin",
+   "name": "Разведение гантелей лёжа",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Растяжка, середина груди"
+  },
+  {
+   "id": "builtin:dumbbell-pullover",
+   "source": "builtin",
+   "name": "Пуловер с гантелью",
+   "primaryMuscles": [
+    "chest",
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Грудь и широчайшие"
+  },
+  {
+   "id": "builtin:kb-floor-press",
+   "source": "builtin",
+   "name": "Жим гири лёжа на полу",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Середина груди"
+  },
+  {
+   "id": "builtin:kb-push-up",
+   "source": "builtin",
+   "name": "Отжимания от гирь",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "kettlebell",
+   "description": "Глубокая амплитуда, середина груди"
+  },
+  {
+   "id": "builtin:wide-pull-up",
+   "source": "builtin",
+   "name": "Подтягивания широким хватом",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Ширина спины"
+  },
+  {
+   "id": "builtin:chin-up",
+   "source": "builtin",
+   "name": "Подтягивания обратным хватом",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Низ широчайших, бицепс"
+  },
+  {
+   "id": "builtin:pull-up",
+   "source": "builtin",
+   "name": "Подтягивания обычные (хват на ширине плеч)",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Ширина спины"
+  },
+  {
+   "id": "builtin:australian-pull-up",
+   "source": "builtin",
+   "name": "Австралийские подтягивания",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Толщина спины"
+  },
+  {
+   "id": "builtin:barbell-row",
+   "source": "builtin",
+   "name": "Тяга штанги в наклоне",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Толщина спины"
+  },
+  {
+   "id": "builtin:reverse-barbell-row",
+   "source": "builtin",
+   "name": "Тяга штанги обратным хватом в наклоне",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Низ широчайших"
+  },
+  {
+   "id": "builtin:one-arm-dumbbell-row",
+   "source": "builtin",
+   "name": "Тяга гантели одной рукой в наклоне",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Толщина и ширина спины"
+  },
+  {
+   "id": "builtin:dumbbell-row",
+   "source": "builtin",
+   "name": "Тяга двух гантелей в наклоне",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Толщина и ширина спины"
+  },
+  {
+   "id": "builtin:one-arm-kb-row",
+   "source": "builtin",
+   "name": "Тяга гири одной рукой",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Толщина и ширина спины"
+  },
+  {
+   "id": "builtin:kb-row",
+   "source": "builtin",
+   "name": "Тяга двух гирь",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Толщина и ширина спины"
+  },
+  {
+   "id": "builtin:renegade-row",
+   "source": "builtin",
+   "name": "Ренегатская тяга",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Толщина спины + кор"
+  },
+  {
+   "id": "builtin:wall-handstand",
+   "source": "builtin",
+   "name": "Стойка на руках у стены",
+   "primaryMuscles": [
+    "front_delts",
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "time",
+   "equipment": "bodyweight",
+   "description": "Передний и средний пучок"
+  },
+  {
+   "id": "builtin:pike-push-up",
+   "source": "builtin",
+   "name": "Пайк-отжимания",
+   "primaryMuscles": [
+    "front_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Передний пучок"
+  },
+  {
+   "id": "builtin:overhead-press",
+   "source": "builtin",
+   "name": "Армейский жим",
+   "primaryMuscles": [
+    "front_delts",
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Передний и средний пучок, база"
+  },
+  {
+   "id": "builtin:seated-dumbbell-press",
+   "source": "builtin",
+   "name": "Жим гантелей сидя",
+   "primaryMuscles": [
+    "front_delts",
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Передний и средний пучок"
+  },
+  {
+   "id": "builtin:arnold-press",
+   "source": "builtin",
+   "name": "Жим Арнольда",
+   "primaryMuscles": [
+    "front_delts",
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Передний и средний пучок"
+  },
+  {
+   "id": "builtin:lateral-raise",
+   "source": "builtin",
+   "name": "Махи гантелями в стороны",
+   "primaryMuscles": [
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Средний пучок"
+  },
+  {
+   "id": "builtin:front-raise",
+   "source": "builtin",
+   "name": "Махи гантелями вперёд",
+   "primaryMuscles": [
+    "front_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Передний пучок"
+  },
+  {
+   "id": "builtin:rear-delt-fly",
+   "source": "builtin",
+   "name": "Махи гантелями в наклоне",
+   "primaryMuscles": [
+    "rear_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Задний пучок; со сведением лопаток — ещё трапеция"
+  },
+  {
+   "id": "builtin:upright-row",
+   "source": "builtin",
+   "name": "Тяга штанги к подбородку",
+   "primaryMuscles": [
+    "side_delts",
+    "traps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Средний пучок + трапеция"
+  },
+  {
+   "id": "builtin:one-arm-kb-press",
+   "source": "builtin",
+   "name": "Жим гири одной рукой",
+   "primaryMuscles": [
+    "front_delts",
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Передний и средний пучок"
+  },
+  {
+   "id": "builtin:kb-jerk",
+   "source": "builtin",
+   "name": "Толчок гири",
+   "primaryMuscles": [
+    "front_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Передний пучок, взрывная сила"
+  },
+  {
+   "id": "builtin:kb-front-raise",
+   "source": "builtin",
+   "name": "Подъём гири вперёд",
+   "primaryMuscles": [
+    "front_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Передний пучок"
+  },
+  {
+   "id": "builtin:close-chin-up",
+   "source": "builtin",
+   "name": "Подтягивания обратным узким хватом",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Бицепс, низ широчайших"
+  },
+  {
+   "id": "builtin:barbell-curl",
+   "source": "builtin",
+   "name": "Подъём прямого грифа на бицепс",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "База"
+  },
+  {
+   "id": "builtin:ez-curl",
+   "source": "builtin",
+   "name": "Подъём EZ-грифа на бицепс",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Легче для запястий"
+  },
+  {
+   "id": "builtin:dumbbell-curl",
+   "source": "builtin",
+   "name": "Подъём гантелей на бицепс с супинацией",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Пик бицепса"
+  },
+  {
+   "id": "builtin:hammer-curl",
+   "source": "builtin",
+   "name": "Молотки с гантелями",
+   "primaryMuscles": [
+    "biceps",
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Плечевая мышца и предплечье"
+  },
+  {
+   "id": "builtin:incline-dumbbell-curl",
+   "source": "builtin",
+   "name": "Подъём гантелей на бицепс на наклонной скамье",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Длинная головка"
+  },
+  {
+   "id": "builtin:kb-curl",
+   "source": "builtin",
+   "name": "Подъём гири на бицепс одной рукой",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Гиря за ручку, ладонь вверх"
+  },
+  {
+   "id": "builtin:kb-hammer-curl",
+   "source": "builtin",
+   "name": "Молот гирей двумя руками",
+   "primaryMuscles": [
+    "biceps",
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Гиря за «рога», ладони друг к другу; плечевая и предплечье"
+  },
+  {
+   "id": "builtin:triceps-dip",
+   "source": "builtin",
+   "name": "Отжимания на брусьях (корпус вертикально)",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Вся мышца"
+  },
+  {
+   "id": "builtin:diamond-push-up",
+   "source": "builtin",
+   "name": "Алмазные отжимания",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Вся мышца + внутренняя часть груди"
+  },
+  {
+   "id": "builtin:bench-dip",
+   "source": "builtin",
+   "name": "Обратные отжимания от скамьи",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Вся мышца"
+  },
+  {
+   "id": "builtin:close-grip-bench",
+   "source": "builtin",
+   "name": "Жим прямого грифа узким хватом",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "База, немного грудь"
+  },
+  {
+   "id": "builtin:ez-skull-crusher",
+   "source": "builtin",
+   "name": "Французский жим EZ-грифа лёжа",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Длинная головка"
+  },
+  {
+   "id": "builtin:dumbbell-overhead-ext",
+   "source": "builtin",
+   "name": "Разгибание гантели из-за головы (французский жим сидя)",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Длинная головка"
+  },
+  {
+   "id": "builtin:dumbbell-kickback",
+   "source": "builtin",
+   "name": "Разгибание гантели в наклоне",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Латеральная головка"
+  },
+  {
+   "id": "builtin:kb-overhead-ext",
+   "source": "builtin",
+   "name": "Разгибание гири из-за головы двумя руками",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Длинная головка"
+  },
+  {
+   "id": "builtin:kb-skull-crusher",
+   "source": "builtin",
+   "name": "Французский жим гирей лёжа",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Длинная головка"
+  },
+  {
+   "id": "builtin:dead-hang",
+   "source": "builtin",
+   "name": "Вис на перекладине",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "time",
+   "equipment": "bodyweight",
+   "description": "Хват, сгибатели"
+  },
+  {
+   "id": "builtin:barbell-wrist-curl",
+   "source": "builtin",
+   "name": "Сгибание запястий с прямым грифом",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Сгибатели"
+  },
+  {
+   "id": "builtin:dumbbell-wrist-curl",
+   "source": "builtin",
+   "name": "Сгибание запястий с гантелями",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Сгибатели"
+  },
+  {
+   "id": "builtin:barbell-wrist-ext",
+   "source": "builtin",
+   "name": "Разгибание запястий с прямым грифом",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Разгибатели"
+  },
+  {
+   "id": "builtin:dumbbell-wrist-ext",
+   "source": "builtin",
+   "name": "Разгибание запястий с гантелями",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Разгибатели"
+  },
+  {
+   "id": "builtin:reverse-barbell-curl",
+   "source": "builtin",
+   "name": "Подъём прямого грифа обратным хватом",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Разгибатели, плечелучевая"
+  },
+  {
+   "id": "builtin:dumbbell-farmer-walk",
+   "source": "builtin",
+   "name": "Прогулка фермера с гантелями",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "time",
+   "equipment": "dumbbell",
+   "description": "Хват, трапеция, кор"
+  },
+  {
+   "id": "builtin:kb-farmer-walk",
+   "source": "builtin",
+   "name": "Прогулка фермера с гирями",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "time",
+   "equipment": "kettlebell",
+   "description": "Хват"
+  },
+  {
+   "id": "builtin:kb-bottoms-up-hold",
+   "source": "builtin",
+   "name": "Удержание гири дном вверх",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "time",
+   "equipment": "kettlebell",
+   "description": "Хват, стабилизация запястья, передняя дельта"
+  },
+  {
+   "id": "builtin:hanging-shrug",
+   "source": "builtin",
+   "name": "Шраги в висе",
+   "primaryMuscles": [
+    "traps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Нижняя и средняя часть"
+  },
+  {
+   "id": "builtin:barbell-shrug",
+   "source": "builtin",
+   "name": "Шраги с прямым грифом",
+   "primaryMuscles": [
+    "traps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Верх трапеции"
+  },
+  {
+   "id": "builtin:dumbbell-shrug",
+   "source": "builtin",
+   "name": "Шраги с гантелями",
+   "primaryMuscles": [
+    "traps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Верх трапеции"
+  },
+  {
+   "id": "builtin:wide-upright-row",
+   "source": "builtin",
+   "name": "Тяга прямого грифа к подбородку широким хватом",
+   "primaryMuscles": [
+    "traps",
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Верх трапеции + средняя дельта"
+  },
+  {
+   "id": "builtin:kb-shrug",
+   "source": "builtin",
+   "name": "Шраги с гирями",
+   "primaryMuscles": [
+    "traps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Верх трапеции"
+  },
+  {
+   "id": "builtin:kb-upright-row",
+   "source": "builtin",
+   "name": "Тяга гири к подбородку двумя руками",
+   "primaryMuscles": [
+    "traps",
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Верх трапеции + средняя дельта"
+  },
+  {
+   "id": "builtin:crunch",
+   "source": "builtin",
+   "name": "Скручивания",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Верх пресса"
+  },
+  {
+   "id": "builtin:lying-leg-raise",
+   "source": "builtin",
+   "name": "Подъём ног лёжа",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Низ пресса"
+  },
+  {
+   "id": "builtin:hanging-leg-raise",
+   "source": "builtin",
+   "name": "Подъём ног в висе",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Низ пресса + хват"
+  },
+  {
+   "id": "builtin:plank",
+   "source": "builtin",
+   "name": "Планка",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "secondaryMuscles": [],
+   "metric": "time",
+   "equipment": "bodyweight",
+   "description": "Кор, статика"
+  },
+  {
+   "id": "builtin:side-plank",
+   "source": "builtin",
+   "name": "Боковая планка",
+   "primaryMuscles": [
+    "abs",
+    "obliques"
+   ],
+   "secondaryMuscles": [],
+   "metric": "time",
+   "equipment": "bodyweight",
+   "description": "Косые"
+  },
+  {
+   "id": "builtin:bicycle-crunch",
+   "source": "builtin",
+   "name": "Велосипед",
+   "primaryMuscles": [
+    "abs",
+    "obliques"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Косые и прямая"
+  },
+  {
+   "id": "builtin:russian-twist",
+   "source": "builtin",
+   "name": "Русские скручивания",
+   "primaryMuscles": [
+    "abs",
+    "obliques"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Косые"
+  },
+  {
+   "id": "builtin:plate-crunch",
+   "source": "builtin",
+   "name": "Скручивания с блином",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Верх пресса"
+  },
+  {
+   "id": "builtin:dumbbell-side-bend",
+   "source": "builtin",
+   "name": "Наклоны в сторону с гантелью",
+   "primaryMuscles": [
+    "abs",
+    "obliques"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Косые"
+  },
+  {
+   "id": "builtin:kb-russian-twist",
+   "source": "builtin",
+   "name": "Русские скручивания с гирей",
+   "primaryMuscles": [
+    "abs",
+    "obliques"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Косые"
+  },
+  {
+   "id": "builtin:turkish-get-up",
+   "source": "builtin",
+   "name": "Турецкий подъём",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Кор + плечи"
+  },
+  {
+   "id": "builtin:superman",
+   "source": "builtin",
+   "name": "«Супермен»",
+   "primaryMuscles": [
+    "lower_back"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Разгибатели спины"
+  },
+  {
+   "id": "builtin:bridge",
+   "source": "builtin",
+   "name": "Мостик",
+   "primaryMuscles": [
+    "lower_back",
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "time",
+   "equipment": "bodyweight",
+   "description": "Поясница и ягодицы"
+  },
+  {
+   "id": "builtin:deadlift",
+   "source": "builtin",
+   "name": "Становая тяга с прямым грифом",
+   "primaryMuscles": [
+    "glutes",
+    "lower_back"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "База: больше ягодицы и поясница"
+  },
+  {
+   "id": "builtin:romanian-deadlift",
+   "source": "builtin",
+   "name": "Румынская тяга с прямым грифом",
+   "primaryMuscles": [
+    "lower_back",
+    "hamstrings",
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Ягодицы и бицепс бедра поровну, поясница; колени чуть согнуты, таз назад"
+  },
+  {
+   "id": "builtin:stiff-leg-deadlift",
+   "source": "builtin",
+   "name": "Мёртвая тяга на прямых ногах с прямым грифом",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Больше бицепс бедра, растяжение"
+  },
+  {
+   "id": "builtin:good-morning",
+   "source": "builtin",
+   "name": "Гуд морнинг",
+   "primaryMuscles": [
+    "lower_back",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Поясница и бицепс бедра"
+  },
+  {
+   "id": "builtin:dumbbell-rdl",
+   "source": "builtin",
+   "name": "Румынская тяга с гантелями",
+   "primaryMuscles": [
+    "lower_back",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Поясница и бицепс бедра"
+  },
+  {
+   "id": "builtin:kb-swing",
+   "source": "builtin",
+   "name": "Махи гирей",
+   "primaryMuscles": [
+    "lower_back",
+    "hamstrings",
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Больше ягодицы; поясница, бицепс бедра; взрывная сила"
+  },
+  {
+   "id": "builtin:kb-deadlift",
+   "source": "builtin",
+   "name": "Становая тяга с гирей",
+   "primaryMuscles": [
+    "lower_back",
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Поясница и ягодицы"
+  },
+  {
+   "id": "builtin:squat",
+   "source": "builtin",
+   "name": "Приседания",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Квадрицепс"
+  },
+  {
+   "id": "builtin:lunge",
+   "source": "builtin",
+   "name": "Выпады",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Квадрицепс, ягодицы"
+  },
+  {
+   "id": "builtin:bulgarian-split-squat",
+   "source": "builtin",
+   "name": "Болгарские сплит-приседания",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Квадрицепс, ягодицы"
+  },
+  {
+   "id": "builtin:pistol-squat",
+   "source": "builtin",
+   "name": "Пистолетик",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Квадрицепс, баланс"
+  },
+  {
+   "id": "builtin:step-up",
+   "source": "builtin",
+   "name": "Зашагивания",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Квадрицепс, ягодицы"
+  },
+  {
+   "id": "builtin:barbell-back-squat",
+   "source": "builtin",
+   "name": "Присед с прямым грифом на спине",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "База"
+  },
+  {
+   "id": "builtin:dumbbell-lunge",
+   "source": "builtin",
+   "name": "Выпады с гантелями",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Квадрицепс, ягодицы"
+  },
+  {
+   "id": "builtin:dumbbell-bulgarian",
+   "source": "builtin",
+   "name": "Болгарские сплит-приседания с гантелями",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Квадрицепс, ягодицы"
+  },
+  {
+   "id": "builtin:goblet-squat",
+   "source": "builtin",
+   "name": "Гоблет-присед с гирей",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Квадрицепс"
+  },
+  {
+   "id": "builtin:kb-lunge",
+   "source": "builtin",
+   "name": "Выпады с гирей",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Квадрицепс, ягодицы"
+  },
+  {
+   "id": "builtin:nordic-curl",
+   "source": "builtin",
+   "name": "Скандинавские сгибания",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Бицепс бедра, эксцентрика"
+  },
+  {
+   "id": "builtin:single-leg-bridge-bench",
+   "source": "builtin",
+   "name": "Ягодичный мост на одной ноге, пятка на скамье",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Бицепс бедра, ягодицы"
+  },
+  {
+   "id": "builtin:single-leg-dumbbell-rdl",
+   "source": "builtin",
+   "name": "Становая на прямой ноге с гантелями на одной ноге",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Бицепс бедра, баланс"
+  },
+  {
+   "id": "builtin:single-leg-kb-rdl",
+   "source": "builtin",
+   "name": "Румынская тяга с гирей на одной ноге",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Бицепс бедра, баланс"
+  },
+  {
+   "id": "builtin:glute-bridge",
+   "source": "builtin",
+   "name": "Ягодичный мост",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Ягодицы"
+  },
+  {
+   "id": "builtin:donkey-kick",
+   "source": "builtin",
+   "name": "Отведение ноги назад на четвереньках",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Большая ягодичная"
+  },
+  {
+   "id": "builtin:side-lying-abduction",
+   "source": "builtin",
+   "name": "Отведение ноги в сторону лёжа",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "bodyweight_reps",
+   "equipment": "bodyweight",
+   "description": "Средняя ягодичная"
+  },
+  {
+   "id": "builtin:hip-thrust",
+   "source": "builtin",
+   "name": "Хип-траст с прямым грифом",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "База"
+  },
+  {
+   "id": "builtin:sumo-deadlift",
+   "source": "builtin",
+   "name": "Становая сумо с прямым грифом",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "barbell",
+   "description": "Ягодицы, внутренняя часть бедра"
+  },
+  {
+   "id": "builtin:dumbbell-sumo-squat",
+   "source": "builtin",
+   "name": "Сумо-присед с гантелью",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Ягодицы, внутренняя часть бедра"
+  },
+  {
+   "id": "builtin:dumbbell-reverse-lunge",
+   "source": "builtin",
+   "name": "Выпады назад с гантелями",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "dumbbell",
+   "description": "Ягодицы"
+  },
+  {
+   "id": "builtin:kb-sumo-squat",
+   "source": "builtin",
+   "name": "Сумо-присед с гирей",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "kettlebell",
+   "description": "Ягодицы, внутренняя часть бедра"
+  },
+  {
+   "id": "builtin:cable-crossover-high",
+   "source": "builtin",
+   "name": "Кроссовер сверху вниз",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Низ груди"
+  },
+  {
+   "id": "builtin:cable-crossover-low",
+   "source": "builtin",
+   "name": "Кроссовер снизу вверх",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Верх груди"
+  },
+  {
+   "id": "builtin:cable-fly",
+   "source": "builtin",
+   "name": "Бабочка: сведение рук в кроссовере на уровне груди",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Середина груди"
+  },
+  {
+   "id": "builtin:wide-lat-pulldown",
+   "source": "builtin",
+   "name": "Тяга верхнего блока широким хватом",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Ширина спины"
+  },
+  {
+   "id": "builtin:close-lat-pulldown",
+   "source": "builtin",
+   "name": "Тяга верхнего блока узким хватом",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Низ широчайших"
+  },
+  {
+   "id": "builtin:seated-cable-row",
+   "source": "builtin",
+   "name": "Горизонтальная тяга блока",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Толщина спины"
+  },
+  {
+   "id": "builtin:cable-pullover",
+   "source": "builtin",
+   "name": "Пуловер на верхнем блоке",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Широчайшие"
+  },
+  {
+   "id": "builtin:cable-lateral-raise",
+   "source": "builtin",
+   "name": "Отведение руки на нижнем блоке",
+   "primaryMuscles": [
+    "side_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Средний пучок"
+  },
+  {
+   "id": "builtin:face-pull",
+   "source": "builtin",
+   "name": "Фейспул",
+   "primaryMuscles": [
+    "rear_delts",
+    "traps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Задний пучок + трапеция"
+  },
+  {
+   "id": "builtin:cable-reverse-fly",
+   "source": "builtin",
+   "name": "Разведение рук в кроссовере назад",
+   "primaryMuscles": [
+    "rear_delts"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Задний пучок"
+  },
+  {
+   "id": "builtin:cable-curl",
+   "source": "builtin",
+   "name": "Подъём на бицепс с нижнего блока",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Бицепс"
+  },
+  {
+   "id": "builtin:rope-hammer-curl",
+   "source": "builtin",
+   "name": "Молотки с канатом на блоке",
+   "primaryMuscles": [
+    "biceps",
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Плечевая мышца"
+  },
+  {
+   "id": "builtin:triceps-pushdown",
+   "source": "builtin",
+   "name": "Разгибание на блоке с прямой рукоятью",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Латеральная головка"
+  },
+  {
+   "id": "builtin:rope-pushdown",
+   "source": "builtin",
+   "name": "Разгибание на блоке с канатом",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Латеральная и медиальная головки"
+  },
+  {
+   "id": "builtin:rope-overhead-ext",
+   "source": "builtin",
+   "name": "Разгибание с канатом из-за головы",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Длинная головка"
+  },
+  {
+   "id": "builtin:cable-crunch",
+   "source": "builtin",
+   "name": "«Молитва»: скручивания на верхнем блоке",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Прямая мышца живота"
+  },
+  {
+   "id": "builtin:woodchopper",
+   "source": "builtin",
+   "name": "Дровосек на блоке",
+   "primaryMuscles": [
+    "abs",
+    "obliques"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Косые"
+  },
+  {
+   "id": "builtin:cable-squat",
+   "source": "builtin",
+   "name": "Приседания с нижним блоком",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Квадрицепс"
+  },
+  {
+   "id": "builtin:leg-press",
+   "source": "builtin",
+   "name": "Жим ногами на платформе",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "machine",
+   "description": "Квадрицепс, ягодицы"
+  },
+  {
+   "id": "builtin:leg-extension",
+   "source": "builtin",
+   "name": "Разгибание ног в тренажёре",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "machine",
+   "description": "Квадрицепс, изолированно"
+  },
+  {
+   "id": "builtin:lying-leg-curl",
+   "source": "builtin",
+   "name": "Сгибание ног лёжа в тренажёре",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "machine",
+   "description": "Бицепс бедра"
+  },
+  {
+   "id": "builtin:cable-leg-curl",
+   "source": "builtin",
+   "name": "Сгибание ноги на нижнем блоке стоя",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Бицепс бедра"
+  },
+  {
+   "id": "builtin:cable-kickback",
+   "source": "builtin",
+   "name": "Отведение ноги назад на нижнем блоке",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Большая ягодичная"
+  },
+  {
+   "id": "builtin:cable-hip-abduction",
+   "source": "builtin",
+   "name": "Отведение ноги в сторону на нижнем блоке",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "cable",
+   "description": "Средняя ягодичная"
+  },
+  {
+   "id": "builtin:technogym-lat-pulldown",
+   "source": "builtin",
+   "name": "Тяга верхнего блока Technogym",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "machine",
+   "description": "Ширина спины"
+  },
+  {
+   "id": "builtin:technogym-chest-press",
+   "source": "builtin",
+   "name": "Жим на грудь в тренажёре Technogym",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "machine",
+   "description": "Середина груди"
+  },
+  {
+   "id": "builtin:machine-plate-crunch",
+   "source": "builtin",
+   "name": "Скручивания в тренажёре с блином",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "machine",
+   "description": "Прямая мышца живота, тяжёлый пресс"
+  },
+  {
+   "id": "builtin:standing-calf-raise-machine",
+   "source": "builtin",
+   "name": "Подъём на носки стоя в тренажёре",
+   "primaryMuscles": [
+    "calves"
+   ],
+   "secondaryMuscles": [],
+   "metric": "weight_reps",
+   "equipment": "machine",
+   "description": "Икроножные"
+  }
+ ]
 }
