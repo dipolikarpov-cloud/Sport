@@ -1,6 +1,7 @@
 import { db } from '../db'
 import { CUSTOM_EXERCISES_PATH } from '../layout'
 import { getDeviceId, newId, nowIso } from '../../domain/base'
+import { normalizeExerciseMuscles } from '../../domain/muscleIds'
 import type { Equipment, Exercise, ExerciseMetric } from '../../domain/types'
 
 export interface CustomExerciseInput {
@@ -16,11 +17,13 @@ export async function listCustomExercises(includeArchived = false): Promise<Exer
   const all = await db.customExercises.toArray()
   return all
     .filter((e) => !e.deletedAt && (includeArchived || !e.archived))
+    .map(normalizeExerciseMuscles)
     .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
 }
 
 export async function getCustomExercise(id: string): Promise<Exercise | undefined> {
-  return db.customExercises.get(id)
+  const e = await db.customExercises.get(id)
+  return e && normalizeExerciseMuscles(e)
 }
 
 export async function createCustomExercise(input: CustomExerciseInput): Promise<Exercise> {

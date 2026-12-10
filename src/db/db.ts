@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import { normalizeExerciseMuscles } from '../domain/muscleIds'
 import type {
   BodyMeasurement,
   Exercise,
@@ -64,6 +65,17 @@ export class SportDB extends Dexie {
       outbox: 'path',
       secrets: 'key',
     })
+    // v2: «Середина спины» (upper_back) объединена с «Широчайшими» (lats).
+    this.version(2).upgrade((tx) =>
+      tx
+        .table('customExercises')
+        .toCollection()
+        .modify((e: Exercise) => {
+          const n = normalizeExerciseMuscles(e)
+          e.primaryMuscles = n.primaryMuscles
+          e.secondaryMuscles = n.secondaryMuscles
+        }),
+    )
   }
 }
 
