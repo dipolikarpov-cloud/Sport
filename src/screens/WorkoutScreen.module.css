@@ -146,6 +146,11 @@
   margin-bottom: 16px;
 }
 
+/* Кнопки под списком упражнений: «Добавить» и «Завершить» не склеиваются */
+.exercises ~ button + button {
+  margin-top: 10px;
+}
+
 .exercise {
   border: 1px solid var(--border);
   border-radius: 20px;
