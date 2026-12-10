@@ -1,40 +1,50 @@
 .svg {
   display: block;
   width: 100%;
-  max-width: 320px;
+  max-width: 300px;
+  max-height: 62vh;
   height: auto;
   margin: 8px auto 0;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
+/* Силуэт тела (кожа под мышцами) */
 .outline {
-  fill: color-mix(in srgb, var(--text-secondary) 18%, transparent);
-  stroke: var(--border);
+  fill: color-mix(in srgb, var(--text-secondary) 16%, var(--surface));
+  stroke: color-mix(in srgb, var(--text-secondary) 45%, transparent);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+/* Немышечные части: голова, кисти, колени, стопы */
+.skin {
+  fill: color-mix(in srgb, var(--text-secondary) 26%, var(--surface));
+  stroke: color-mix(in srgb, var(--text-secondary) 40%, transparent);
   stroke-width: 1;
   pointer-events: none;
 }
 
+.hair {
+  fill: color-mix(in srgb, var(--text-secondary) 55%, var(--surface));
+  pointer-events: none;
+}
+
 .region {
-  fill: var(--accent-soft);
-  stroke: var(--text-secondary);
-  stroke-width: 0.6;
+  fill: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--surface));
+  stroke-width: 1.2;
   cursor: pointer;
   transition: fill 0.15s;
 }
 
 .region:active {
-  fill: var(--accent);
+  fill: color-mix(in srgb, var(--accent) 65%, var(--surface));
 }
 
 .selected {
   fill: var(--accent);
-  stroke: var(--accent);
-  stroke-width: 0.6;
+  stroke: color-mix(in srgb, var(--accent) 70%, var(--text));
+  stroke-width: 1.2;
   cursor: pointer;
-}
-
-/* Женский силуэт: уже в плечах и талии (плейсхолдер). */
-.female {
-  transform: translate(100px, 0) scale(0.9, 1) translate(-100px, 0);
-  transform-box: view-box;
 }
