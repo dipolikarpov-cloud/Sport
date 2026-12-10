@@ -1,5 +1,11 @@
 import { db } from './db'
-import { BODY_MEASUREMENTS_PATH, CUSTOM_EXERCISES_PATH, PROFILE_PATH, programPath } from './layout'
+import {
+  BODY_MEASUREMENTS_PATH,
+  CUSTOM_EXERCISES_PATH,
+  PROFILE_PATH,
+  programPath,
+  workoutPath,
+} from './layout'
 import { buildBackup } from '../domain/backup'
 import type { BackupData } from '../domain/backup'
 import { mergeRecords, pickNewer } from '../domain/merge'
@@ -9,17 +15,14 @@ export async function exportAll(): Promise<BackupData> {
   const bodyMeasurements = await db.bodyMeasurements.toArray()
   const customExercises = await db.customExercises.toArray()
   const programs = await db.programs.toArray()
-  return buildBackup(profile, bodyMeasurements, customExercises, programs)
+  const workouts = await db.workouts.toArray()
+  return buildBackup(profile, bodyMeasurements, customExercises, programs, workouts)
 }
 
 export async function importAll(backup: BackupData): Promise<void> {
   await db.transaction(
     'rw',
-    db.profile,
-    db.bodyMeasurements,
-    db.customExercises,
-    db.programs,
-    db.outbox,
+    [db.profile, db.bodyMeasurements, db.customExercises, db.programs, db.workouts, db.outbox],
     async () => {
       if (backup.profile) {
         const local = await db.profile.toCollection().first()
@@ -48,6 +51,14 @@ export async function importAll(backup: BackupData): Promise<void> {
       await db.programs.bulkPut(mergedPrograms)
       for (const program of mergedPrograms) {
         await db.outbox.put({ path: programPath(program.id) })
+      }
+
+      const localWorkouts = await db.workouts.toArray()
+      const mergedWorkouts = mergeRecords(localWorkouts, backup.workouts)
+      await db.workouts.clear()
+      await db.workouts.bulkPut(mergedWorkouts)
+      for (const workout of mergedWorkouts) {
+        await db.outbox.put({ path: workoutPath(workout.date) })
       }
     },
   )

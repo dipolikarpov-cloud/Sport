@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest'
+import {
+  buildSession,
+  computeRestSec,
+  computeSessionStats,
+  durationSec,
+  e1rm,
+  findLastSessionForDay,
+  findLastSessionForExercise,
+  formatDurationSec,
+  prefillSet,
+  restRemainingSec,
+} from './workouts'
+import type { PerformedSet, Program, SessionExercise, WorkoutSession } from './types'
+
+const ISO = '2026-12-10T10:00:00+03:00'
+
+function program(): Program {
+  return {
+    id: 'p1',
+    createdAt: ISO,
+    updatedAt: ISO,
+    deviceId: 'd',
+    source: 'custom',
+    name: 'Сила',
+    days: [
+      {
+        id: 'day1',
+        name: 'День 1',
+        exercises: [
+          { id: 'pe1', exerciseId: 'builtin:bench', sets: 4, repsMin: 8, repsMax: 12, restSec: 120, targetWeightKg: 60 },
+        ],
+      },
+    ],
+  }
+}
+
+describe('buildSession', () => {
+  it('делает снимок плана и не зависит от правок программы', () => {
+    const p = program()
+    const session = buildSession(p, p.days[0], () => 'Жим лёжа', '2026-12-10', ISO)
+
+    expect(session.programId).toBe('p1')
+    expect(session.programDayId).toBe('day1')
+    expect(session.programNameSnapshot).toBe('Сила')
+    expect(session.dayNameSnapshot).toBe('День 1')
+    expect(session.exerciseIds).toEqual(['builtin:bench'])
+
+    const ex = session.exercises[0]
+    expect(ex.exerciseId).toBe('builtin:bench')
+    expect(ex.exerciseNameSnapshot).toBe('Жим лёжа')
+    expect(ex.plan).toEqual({ sets: 4, repsMin: 8, repsMax: 12, restSec: 120, targetWeightKg: 60 })
+    expect(ex.sets).toHaveLength(4)
+    expect(ex.sets[0].isExtra).toBe(false)
+    expect(ex.sets[0].completedAt).toBeUndefined()
+
+    // правка программы после старта не меняет снимок
+    p.days[0].exercises[0].sets = 99
+    p.days[0].name = 'Переименован'
+    expect(session.exercises[0].plan?.sets).toBe(4)
+    expect(session.dayNameSnapshot).toBe('День 1')
+  })
+})
+
+describe('prefillSet', () => {
+  const last: PerformedSet[] = [
+    { id: '1', index: 0, isExtra: false, weightKg: 62.5, reps: 12 },
+    { id: '2', index: 1, isExtra: false, weightKg: 60, reps: 10 },
+  ]
+
+  it('подставляет значения из прошлого раза того же номера', () => {
+    expect(prefillSet({ targetWeightKg: 60 }, last, 0)).toEqual({ weightKg: 62.5, reps: 12 })
+    expect(prefillSet({ targetWeightKg: 60 }, last, 1)).toEqual({ weightKg: 60, reps: 10 })
+  })
+
+  it('без прошлого раза — вес из плана, повторы пустые', () => {
+    expect(prefillSet({ targetWeightKg: 60 }, last, 2)).toEqual({ weightKg: 60, reps: undefined })
+    expect(prefillSet(undefined, undefined, 0)).toEqual({ weightKg: undefined, reps: undefined })
+  })
+})
+
+describe('время', () => {
+  it('computeRestSec считает отдых по timestamp', () => {
+    expect(computeRestSec('2026-12-10T10:00:00+03:00', '2026-12-10T10:02:15+03:00')).toBe(135)
+  })
+
+  it('durationSec считает длительность', () => {
+    expect(durationSec('2026-12-10T10:00:00+03:00', '2026-12-10T11:05:00+03:00')).toBe(3900)
+  })
+
+  it('restRemainingSec: положительное — остаток, отрицательное — перебор', () => {
+    const start = '2026-12-10T10:00:00+03:00'
+    expect(restRemainingSec(start, 120, Date.parse('2026-12-10T10:01:30+03:00'))).toBe(30)
+    expect(restRemainingSec(start, 120, Date.parse('2026-12-10T10:03:00+03:00'))).toBe(-60)
+  })
+
+  it('formatDurationSec', () => {
+    expect(formatDurationSec(65)).toBe('1:05')
+    expect(formatDurationSec(3900)).toBe('1:05:00')
+  })
+})
+
+describe('итоги', () => {
+  function set(id: string, index: number, completedAt: string | undefined, w?: number, r?: number, warmup = false): PerformedSet {
+    return { id, index, isExtra: false, completedAt, weightKg: w, reps: r, isWarmup: warmup }
+  }
+
+  function sessionWith(exercises: SessionExercise[]): WorkoutSession {
+    return {
+      id: 'w1',
+      createdAt: ISO,
+      updatedAt: ISO,
+      deviceId: 'd',
+      date: '2026-12-10',
+      startedAt: '2026-12-10T10:00:00+03:00',
+      finishedAt: '2026-12-10T11:00:00+03:00',
+      exerciseIds: exercises.map((e) => e.exerciseId),
+      exercises,
+    }
+  }
+
+  it('тоннаж и рекорды считаются по рабочим подходам (без разминочных)', () => {
+    const session = sessionWith([
+      {
+        id: 'e1',
+        exerciseId: 'a',
+        exerciseNameSnapshot: 'A',
+        sets: [
+          set('s1', 0, ISO, 20, 10, true), // разминочный — не считается
+          set('s2', 1, ISO, 60, 12),
+          set('s3', 2, ISO, 65, 8),
+        ],
+      },
+      {
+        id: 'e2',
+        exerciseId: 'b',
+        exerciseNameSnapshot: 'B',
+        sets: [set('s4', 0, ISO, 80, 5), set('s5', 1, undefined, 100, 1)], // незавершённый не считается
+      },
+    ])
+
+    const stats = computeSessionStats(session)
+    expect(stats.setCount).toBe(3)
+    expect(stats.volume).toBe(60 * 12 + 65 * 8 + 80 * 5) // 1640
+    expect(stats.byExercise.a.maxWeightKg).toBe(65)
+    expect(stats.byExercise.a.maxReps).toBe(12)
+    expect(stats.byExercise.b.maxWeightKg).toBe(80)
+    expect(stats.byExercise.b.maxReps).toBe(5)
+  })
+
+  it('e1rm по формуле Эпли', () => {
+    expect(e1rm(60, 12)).toBeCloseTo(84)
+    expect(e1rm(100, 1)).toBeCloseTo(103.33)
+  })
+})
+
+describe('поиск прошлого раза', () => {
+  function makeExercise(exerciseId: string, skipped = false): SessionExercise {
+    return {
+      id: `se-${exerciseId}`,
+      exerciseId,
+      exerciseNameSnapshot: exerciseId,
+      sets: [],
+      skipped,
+    }
+  }
+  function finished(date: string, exerciseId: string, opts: { skipped?: boolean; finished?: boolean; programId?: string; dayId?: string } = {}) {
+    const ex = makeExercise(exerciseId, opts.skipped)
+    return {
+      id: `${date}-${exerciseId}`,
+      createdAt: ISO,
+      updatedAt: ISO,
+      deviceId: 'd',
+      date,
+      startedAt: `${date}T10:00:00+03:00`,
+      finishedAt: opts.finished === false ? undefined : `${date}T11:00:00+03:00`,
+      programId: opts.programId,
+      programDayId: opts.dayId,
+      exerciseIds: [exerciseId],
+      exercises: [ex],
+    } as WorkoutSession
+  }
+
+  it('находит последнюю завершённую тренировку с упражнением', () => {
+    const a = finished('2026-12-09', 'bench')
+    const b = finished('2026-12-10', 'bench')
+    expect(findLastSessionForExercise([a, b], 'bench')).toBe(b)
+  })
+
+  it('игнорирует пропущенное упражнение и незавершённые', () => {
+    const skipped = finished('2026-12-11', 'bench', { skipped: true })
+    const unfinished = finished('2026-12-11', 'bench', { finished: false })
+    const done = finished('2026-12-10', 'bench')
+    expect(findLastSessionForExercise([skipped, unfinished, done], 'bench')).toBe(done)
+  })
+
+  it('находит последнюю тренировку этого дня программы', () => {
+    const a = finished('2026-12-09', 'bench', { programId: 'p1', dayId: 'day1' })
+    const b = finished('2026-12-10', 'bench', { programId: 'p1', dayId: 'day1' })
+    expect(findLastSessionForDay([a, b], 'p1', 'day1')).toBe(b)
+  })
+})

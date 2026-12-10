@@ -7,3 +7,9 @@ export const CUSTOM_EXERCISES_PATH = 'exercises/custom.json'
 export function programPath(programId: string): string {
   return `programs/${programId}.json`
 }
+
+// Тренировки раскладываются по месяцам по локальной дате (03, п. 3).
+export function workoutPath(date: string): string {
+  const [y, m] = date.split('-')
+  return `workouts/${y}/${y}-${m}.json`
+}

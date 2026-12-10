@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
-import { HashRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db/db'
+import { getActiveWorkout } from './db/repos/workoutsRepo'
+import { formatDurationSec, formatRestSec, latestRest, restRemainingSec } from './domain/workouts'
+import { useNow } from './hooks/useNow'
 import Onboarding from './features/onboarding/Onboarding'
 import BodyScreen from './screens/BodyScreen'
 import WorkoutScreen from './screens/WorkoutScreen'
@@ -144,9 +147,32 @@ function AppShell() {
             <Route path="*" element={<Navigate to="/body" replace />} />
           </Routes>
         </div>
+        <WorkoutBanner />
         <TabBar />
       </div>
     </HashRouter>
+  )
+}
+
+// Плашка «Тренировка идёт» над нижней панелью на всех вкладках.
+function WorkoutBanner() {
+  const navigate = useNavigate()
+  const active = useLiveQuery(() => getActiveWorkout(), [])
+  const now = useNow(!!active)
+
+  if (!active) return null
+
+  const total = formatDurationSec((now - Date.parse(active.startedAt)) / 1000)
+  const latest = latestRest(active)
+  const rest = latest ? restRemainingSec(latest.completedAt, latest.restSec, now) : null
+  const restText =
+    rest === null ? null : rest >= 0 ? `отдых ${formatRestSec(rest)}` : `отдых +${formatRestSec(-rest)}`
+
+  return (
+    <button type="button" className={styles.banner} onClick={() => navigate('/workout')}>
+      Тренировка идёт · {total}
+      {restText ? ` · ${restText}` : ''}
+    </button>
   )
 }
 

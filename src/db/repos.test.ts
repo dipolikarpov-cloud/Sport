@@ -9,9 +9,10 @@ import {
 } from './repos/bodyMeasurementsRepo'
 import { createCustomExercise, listCustomExercises } from './repos/customExercisesRepo'
 import { listPrograms, saveProgram } from './repos/programsRepo'
+import { listWorkouts, saveWorkout } from './repos/workoutsRepo'
 import { exportAll, importAll } from './importExport'
 import { BODY_MEASUREMENTS_PATH, PROFILE_PATH } from './layout'
-import type { Profile, Program } from '../domain/types'
+import type { Profile, Program, WorkoutSession } from '../domain/types'
 
 beforeEach(async () => {
   await db.delete()
@@ -118,6 +119,7 @@ describe('importExport', () => {
       bodyMeasurements: [],
       customExercises: [],
       programs: [],
+      workouts: [],
     })
     const all = await db.profile.toArray()
     expect(all).toHaveLength(1)
@@ -169,5 +171,44 @@ describe('importExport', () => {
     const programs = await listPrograms()
     expect(programs).toHaveLength(1)
     expect(programs[0].days[0].exercises[0].exerciseId).toBe(exercise.id)
+  })
+
+  it('экспорт → очистка → импорт возвращает тренировки', async () => {
+    await upsertProfile({
+      name: 'Иван',
+      sex: 'male',
+      birthDate: '1990-01-01',
+      heightCm: 180,
+      level: 'beginner',
+    })
+    const workout: WorkoutSession = {
+      id: 'w-1',
+      createdAt: '2026-12-10T10:00:00+03:00',
+      updatedAt: '2026-12-10T10:00:00+03:00',
+      deviceId: 'd',
+      date: '2026-12-10',
+      startedAt: '2026-12-10T10:00:00+03:00',
+      finishedAt: '2026-12-10T11:00:00+03:00',
+      exerciseIds: ['e-1'],
+      exercises: [
+        {
+          id: 'se-1',
+          exerciseId: 'e-1',
+          exerciseNameSnapshot: 'Жим',
+          sets: [
+            { id: 'ps-1', index: 0, isExtra: false, weightKg: 60, reps: 10, completedAt: '2026-12-10T10:05:00+03:00' },
+          ],
+        },
+      ],
+    }
+    await saveWorkout(workout)
+    const backup = await exportAll()
+    expect(backup.workouts).toHaveLength(1)
+
+    await db.workouts.clear()
+    await importAll(backup)
+    const workouts = await listWorkouts()
+    expect(workouts).toHaveLength(1)
+    expect(workouts[0].id).toBe('w-1')
   })
 })

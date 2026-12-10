@@ -1,0 +1,421 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.programName {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dayBlock {
+  border-top: 1px solid var(--border);
+}
+
+.dayRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 2px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dayNext {
+  font-weight: 700;
+}
+
+.nextBadge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 8px;
+}
+
+.chevron {
+  color: var(--text-secondary);
+}
+
+.dayPreview {
+  padding: 4px 0 12px;
+}
+
+.exerciseList {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.exerciseLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+
+.planLine {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.sectionTitle {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.recentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recentItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+
+.recentItem:last-child {
+  border-bottom: none;
+}
+
+.recentName {
+  color: var(--text-secondary);
+}
+
+/* Активная тренировка */
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.timer {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.keepAwake {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.restBar {
+  padding: 14px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  margin-bottom: 12px;
+}
+
+.restOver {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.exercise {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.skipped {
+  opacity: 0.55;
+}
+
+.exHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.exName {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.exProgress {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.exBody {
+  padding: 0 12px 12px;
+}
+
+.lastTime {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.setRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.setDone {
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+
+.setIndex {
+  width: 22px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.fieldGroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.stepBtn {
+  width: 32px;
+  height: 40px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.setInput {
+  width: 64px;
+  font: inherit;
+  font-size: 16px;
+  padding: 9px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+.doneBtn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-radius: 12px;
+  font-size: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.doneBtnOn {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.setMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.warmup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.restActual {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.restInput {
+  width: 48px;
+  font: inherit;
+  font-size: 14px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.removeBtn {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.exActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.exActions > * {
+  flex: 1;
+}
+
+.pickerOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 20;
+}
+
+.picker {
+  background: var(--surface);
+  border-radius: 16px 16px 0 0;
+  padding: 16px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 80dvh;
+  overflow-y: auto;
+}
+
+.pickerTitle {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pickerList {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+
+.pickerItem {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  padding: 12px 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Итоги */
+.summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+}
+
+.statRow:last-child {
+  border-bottom: none;
+}
+
+.up {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.down {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.records {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.recordItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recordName {
+  font-size: 15px;
+}
+
+.recordValue {
+  font-size: 15px;
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+.recordBadge {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--accent);
+}

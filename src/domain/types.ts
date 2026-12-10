@@ -105,7 +105,7 @@ export interface PerformedSet {
   reps?: number
   durationSec?: number
   restSecActual?: number
-  completedAt: string
+  completedAt?: string // нет = подход ещё не выполнен (черновик/плановая строка)
   isExtra: boolean
   isWarmup?: boolean
   rpe?: number
@@ -135,6 +135,7 @@ export interface WorkoutSession extends BaseRecord {
   programDayId?: string
   programNameSnapshot?: string
   dayNameSnapshot?: string
+  exerciseIds: string[] // денормализовано для мульти-индекса Dexie (*exerciseIds)
   exercises: SessionExercise[]
   note?: string
 }

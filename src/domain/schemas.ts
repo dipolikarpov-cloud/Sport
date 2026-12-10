@@ -91,7 +91,7 @@ export const performedSetSchema = z.object({
   reps: z.number().int().nonnegative().optional(),
   durationSec: z.number().int().nonnegative().optional(),
   restSecActual: z.number().int().nonnegative().optional(),
-  completedAt: iso,
+  completedAt: iso.optional(),
   isExtra: z.boolean(),
   isWarmup: z.boolean().optional(),
   rpe: z.number().optional(),
@@ -124,6 +124,7 @@ export const workoutSessionSchema = z.object({
   programDayId: z.string().optional(),
   programNameSnapshot: z.string().optional(),
   dayNameSnapshot: z.string().optional(),
+  exerciseIds: z.array(z.string()),
   exercises: z.array(sessionExerciseSchema),
   note: z.string().optional(),
 })
