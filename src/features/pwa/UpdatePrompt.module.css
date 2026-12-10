@@ -1,0 +1,44 @@
+.banner {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom) + 72px);
+  z-index: 50;
+  width: min(calc(100% - 24px), 600px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.later,
+.update {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.later {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.update {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
