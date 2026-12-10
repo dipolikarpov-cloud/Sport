@@ -6,10 +6,10 @@ import EmptyState from '../components/EmptyState'
 import Button from '../ui/Button'
 import { builtinExercises, builtinPrograms } from '../content'
 import { listCustomExercises } from '../db/repos/customExercisesRepo'
-import { archiveProgram, listPrograms } from '../db/repos/programsRepo'
+import { archiveProgram, listPrograms, saveProgram } from '../db/repos/programsRepo'
 import { setActiveProgram } from '../db/repos/profileRepo'
 import { combineExercises, exerciseName } from '../domain/catalog'
-import { cloneProgram, emptyProgram } from '../domain/programs'
+import { cloneProgram, emptyProgram, formatPlan } from '../domain/programs'
 import type { BuiltinProgram, Program } from '../domain/types'
 import ProgramEditor from '../features/programs/ProgramEditor'
 import styles from './ProgramsScreen.module.css'
@@ -28,6 +28,13 @@ export default function ProgramsScreen() {
   const catalog = combineExercises(builtinExercises, customExercises ?? [])
   const myPrograms = programs ?? []
   const activeProgramId = profile?.activeProgramId
+
+  // Готовую программу нельзя менять: берём её копию в «Мои» и делаем активной.
+  async function takeBuiltin(p: BuiltinProgram) {
+    const saved = await saveProgram(cloneProgram(p))
+    await setActiveProgram(saved.id)
+    setSelectedId(saved.id)
+  }
 
   if (view === 'editor' && draft) {
     return (
@@ -93,6 +100,21 @@ export default function ProgramsScreen() {
             ← Все программы
           </button>
           <ProgramView program={builtin} catalog={catalog} />
+          <div className={styles.viewActions}>
+            <Button full onClick={() => void takeBuiltin(builtin)}>
+              Взять себе и сделать активной
+            </Button>
+            <Button
+              full
+              variant="secondary"
+              onClick={() => {
+                setDraft(cloneProgram(builtin))
+                setView('editor')
+              }}
+            >
+              Создать на основе
+            </Button>
+          </div>
         </Page>
       )
     }
@@ -141,7 +163,7 @@ export default function ProgramsScreen() {
                   program={p}
                   active={p.id === activeProgramId}
                   onOpen={() => { setSelectedId(p.id); setView('program') }}
-                  onActivate={() => void setActiveProgram(p.id)}
+                  onBasedOn={() => { setDraft(cloneProgram(p)); setView('editor') }}
                 />
               </li>
             ))}
@@ -158,7 +180,7 @@ interface CardProps {
   onOpen: () => void
   onEdit?: () => void
   onBasedOn?: () => void
-  onActivate: () => void
+  onActivate?: () => void
   onArchive?: () => void
 }
 
@@ -174,7 +196,7 @@ function ProgramCard({ program, active, onOpen, onEdit, onBasedOn, onActivate, o
         {program.source === 'custom' ? 'своя' : 'готовая'}
       </p>
       <div className={styles.actions}>
-        {!active && (
+        {!active && onActivate && (
           <button type="button" className={styles.action} onClick={onActivate}>
             Сделать активной
           </button>
@@ -220,8 +242,7 @@ function ProgramView({
               <li key={ex.id} className={styles.viewItem}>
                 <span className={styles.viewExName}>{exerciseName(catalog, ex.exerciseId)}</span>
                 <span className={styles.viewPlan}>
-                  {ex.sets} × {ex.repsMin === ex.repsMax ? ex.repsMin : `${ex.repsMin}–${ex.repsMax}`}
-                  {ex.restSec > 0 ? ` · отдых ${ex.restSec} с` : ''}
+                  {formatPlan(ex)}
                   {ex.targetWeightKg != null ? ` · ${ex.targetWeightKg} кг` : ''}
                 </span>
               </li>

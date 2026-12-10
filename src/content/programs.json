@@ -1,20 +1,937 @@
 {
-  "schemaVersion": 1,
-  "_comment": "Готовые программы. ПУСТО: наполнить после обсуждения с Дмитрием. Формат см. 03-Модель-данных.md (Program).",
-  "_example": {
-    "id": "builtin:<slug>",
-    "source": "builtin",
-    "name": "<название программы>",
-    "description": "<для кого, сколько дней>",
-    "days": [
+ "schemaVersion": 1,
+ "_comment": "Готовые программы. Повторения и веса пустые (0): пользователь вписывает сам. warmups — разминочные подходы с отдыхом после каждого; restSec — отдых после рабочего подхода.",
+ "programs": [
+  {
+   "id": "builtin:karp-2026",
+   "source": "builtin",
+   "name": "Full body. Методика Карпа 2026",
+   "description": "3 дня в неделю: два дня в зале и день с собственным весом. Повторения и веса вписываете сами.",
+   "days": [
+    {
+     "id": "karp-2026-d1",
+     "name": "День 1 (зал)",
+     "exercises": [
       {
-        "id": "<dayId>",
-        "name": "День 1",
-        "exercises": [
-          { "id": "<id>", "exerciseId": "builtin:<slug>", "sets": 0, "repsMin": 0, "repsMax": 0, "restSec": 0 }
-        ]
+       "id": "karp-2026-d1-1",
+       "exerciseId": "builtin:incline-dumbbell-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 60
+        },
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d1-2",
+       "exerciseId": "builtin:reverse-barbell-row",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 90
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d1-3",
+       "exerciseId": "builtin:leg-press",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 90
+        },
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d1-4",
+       "exerciseId": "builtin:seated-dumbbell-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 90
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d1-5",
+       "exerciseId": "builtin:dumbbell-curl",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d1-6",
+       "exerciseId": "builtin:triceps-pushdown",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d1-7",
+       "exerciseId": "builtin:kb-swing",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "karp-2026-d1-8",
+       "exerciseId": "builtin:machine-plate-crunch",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 60
       }
-    ]
+     ]
+    },
+    {
+     "id": "karp-2026-d2",
+     "name": "День 2 (собственный вес)",
+     "exercises": [
+      {
+       "id": "karp-2026-d2-1",
+       "exerciseId": "builtin:pull-up",
+       "sets": 5,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 150,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d2-2",
+       "exerciseId": "builtin:push-up",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 150,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d2-3",
+       "exerciseId": "builtin:close-chin-up",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "karp-2026-d2-4",
+       "exerciseId": "builtin:diamond-push-up",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    },
+    {
+     "id": "karp-2026-d3",
+     "name": "День 3 (зал)",
+     "exercises": [
+      {
+       "id": "karp-2026-d3-1",
+       "exerciseId": "builtin:technogym-lat-pulldown",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d3-2",
+       "exerciseId": "builtin:technogym-chest-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d3-3",
+       "exerciseId": "builtin:barbell-back-squat",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 150,
+       "warmups": [
+        {
+         "restSec": 120
+        },
+        {
+         "restSec": 150
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d3-4",
+       "exerciseId": "builtin:lateral-raise",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d3-5",
+       "exerciseId": "builtin:leg-extension",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d3-6",
+       "exerciseId": "builtin:dumbbell-overhead-ext",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d3-7",
+       "exerciseId": "builtin:ez-curl",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "karp-2026-d3-8",
+       "exerciseId": "builtin:standing-calf-raise-machine",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    }
+   ]
   },
-  "programs": []
+  {
+   "id": "builtin:kb-bodyweight-fullbody",
+   "source": "builtin",
+   "name": "Full body: гиря + собственный вес",
+   "description": "2 дня, чередовать А и Б. Нужны гиря и турник.",
+   "days": [
+    {
+     "id": "kb-bodyweight-fullbody-d1",
+     "name": "День А",
+     "exercises": [
+      {
+       "id": "kb-bodyweight-fullbody-d1-1",
+       "exerciseId": "builtin:goblet-squat",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d1-2",
+       "exerciseId": "builtin:kb-swing",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d1-3",
+       "exerciseId": "builtin:push-up",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d1-4",
+       "exerciseId": "builtin:one-arm-kb-row",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d1-5",
+       "exerciseId": "builtin:one-arm-kb-press",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d1-6",
+       "exerciseId": "builtin:plank",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    },
+    {
+     "id": "kb-bodyweight-fullbody-d2",
+     "name": "День Б",
+     "exercises": [
+      {
+       "id": "kb-bodyweight-fullbody-d2-1",
+       "exerciseId": "builtin:kb-lunge",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d2-2",
+       "exerciseId": "builtin:kb-deadlift",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d2-3",
+       "exerciseId": "builtin:pull-up",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d2-4",
+       "exerciseId": "builtin:kb-floor-press",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d2-5",
+       "exerciseId": "builtin:turkish-get-up",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "kb-bodyweight-fullbody-d2-6",
+       "exerciseId": "builtin:kb-russian-twist",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "builtin:bodyweight-fullbody",
+   "source": "builtin",
+   "name": "Full body: собственный вес",
+   "description": "2 дня, чередовать А и Б. Нужны турник и брусья.",
+   "days": [
+    {
+     "id": "bodyweight-fullbody-d1",
+     "name": "День А",
+     "exercises": [
+      {
+       "id": "bodyweight-fullbody-d1-1",
+       "exerciseId": "builtin:pull-up",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d1-2",
+       "exerciseId": "builtin:chest-dip",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d1-3",
+       "exerciseId": "builtin:squat",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d1-4",
+       "exerciseId": "builtin:chin-up",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d1-5",
+       "exerciseId": "builtin:triceps-dip",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d1-6",
+       "exerciseId": "builtin:hanging-leg-raise",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    },
+    {
+     "id": "bodyweight-fullbody-d2",
+     "name": "День Б",
+     "exercises": [
+      {
+       "id": "bodyweight-fullbody-d2-1",
+       "exerciseId": "builtin:wide-pull-up",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d2-2",
+       "exerciseId": "builtin:push-up",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d2-3",
+       "exerciseId": "builtin:bulgarian-split-squat",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d2-4",
+       "exerciseId": "builtin:australian-pull-up",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d2-5",
+       "exerciseId": "builtin:pike-push-up",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "bodyweight-fullbody-d2-6",
+       "exerciseId": "builtin:plank",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "builtin:gym-split-4",
+   "source": "builtin",
+   "name": "Зал: сплит на 4 дня",
+   "description": "4 дня в неделю: грудь и трицепс, спина и бицепс, ноги, плечи и пресс.",
+   "days": [
+    {
+     "id": "gym-split-4-d1",
+     "name": "День 1: грудь, трицепс",
+     "exercises": [
+      {
+       "id": "gym-split-4-d1-1",
+       "exerciseId": "builtin:barbell-bench-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "gym-split-4-d1-2",
+       "exerciseId": "builtin:incline-dumbbell-press",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d1-3",
+       "exerciseId": "builtin:cable-fly",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d1-4",
+       "exerciseId": "builtin:close-grip-bench",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d1-5",
+       "exerciseId": "builtin:rope-pushdown",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    },
+    {
+     "id": "gym-split-4-d2",
+     "name": "День 2: спина, бицепс",
+     "exercises": [
+      {
+       "id": "gym-split-4-d2-1",
+       "exerciseId": "builtin:deadlift",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "gym-split-4-d2-2",
+       "exerciseId": "builtin:barbell-row",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d2-3",
+       "exerciseId": "builtin:wide-lat-pulldown",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d2-4",
+       "exerciseId": "builtin:seated-cable-row",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d2-5",
+       "exerciseId": "builtin:ez-curl",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d2-6",
+       "exerciseId": "builtin:hammer-curl",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    },
+    {
+     "id": "gym-split-4-d3",
+     "name": "День 3: ноги",
+     "exercises": [
+      {
+       "id": "gym-split-4-d3-1",
+       "exerciseId": "builtin:barbell-back-squat",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "gym-split-4-d3-2",
+       "exerciseId": "builtin:leg-press",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d3-3",
+       "exerciseId": "builtin:romanian-deadlift",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d3-4",
+       "exerciseId": "builtin:lying-leg-curl",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d3-5",
+       "exerciseId": "builtin:leg-extension",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d3-6",
+       "exerciseId": "builtin:standing-calf-raise-machine",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    },
+    {
+     "id": "gym-split-4-d4",
+     "name": "День 4: плечи, пресс",
+     "exercises": [
+      {
+       "id": "gym-split-4-d4-1",
+       "exerciseId": "builtin:overhead-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "gym-split-4-d4-2",
+       "exerciseId": "builtin:lateral-raise",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d4-3",
+       "exerciseId": "builtin:rear-delt-fly",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d4-4",
+       "exerciseId": "builtin:face-pull",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d4-5",
+       "exerciseId": "builtin:barbell-shrug",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d4-6",
+       "exerciseId": "builtin:hanging-leg-raise",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-split-4-d4-7",
+       "exerciseId": "builtin:cable-crunch",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "builtin:gym-fullbody-3",
+   "source": "builtin",
+   "name": "Зал: full body на 3 дня",
+   "description": "3 дня в неделю, всё тело за тренировку.",
+   "days": [
+    {
+     "id": "gym-fullbody-3-d1",
+     "name": "День 1",
+     "exercises": [
+      {
+       "id": "gym-fullbody-3-d1-1",
+       "exerciseId": "builtin:barbell-back-squat",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "gym-fullbody-3-d1-2",
+       "exerciseId": "builtin:barbell-bench-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d1-3",
+       "exerciseId": "builtin:barbell-row",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d1-4",
+       "exerciseId": "builtin:seated-dumbbell-press",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d1-5",
+       "exerciseId": "builtin:dumbbell-curl",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d1-6",
+       "exerciseId": "builtin:triceps-pushdown",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    },
+    {
+     "id": "gym-fullbody-3-d2",
+     "name": "День 2",
+     "exercises": [
+      {
+       "id": "gym-fullbody-3-d2-1",
+       "exerciseId": "builtin:deadlift",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "gym-fullbody-3-d2-2",
+       "exerciseId": "builtin:incline-dumbbell-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d2-3",
+       "exerciseId": "builtin:wide-lat-pulldown",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d2-4",
+       "exerciseId": "builtin:lateral-raise",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d2-5",
+       "exerciseId": "builtin:lying-leg-curl",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d2-6",
+       "exerciseId": "builtin:hanging-leg-raise",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    },
+    {
+     "id": "gym-fullbody-3-d3",
+     "name": "День 3",
+     "exercises": [
+      {
+       "id": "gym-fullbody-3-d3-1",
+       "exerciseId": "builtin:leg-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120,
+       "warmups": [
+        {
+         "restSec": 120
+        }
+       ]
+      },
+      {
+       "id": "gym-fullbody-3-d3-2",
+       "exerciseId": "builtin:dumbbell-bench-press",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d3-3",
+       "exerciseId": "builtin:one-arm-dumbbell-row",
+       "sets": 4,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d3-4",
+       "exerciseId": "builtin:overhead-press",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d3-5",
+       "exerciseId": "builtin:ez-skull-crusher",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      },
+      {
+       "id": "gym-fullbody-3-d3-6",
+       "exerciseId": "builtin:hammer-curl",
+       "sets": 3,
+       "repsMin": 0,
+       "repsMax": 0,
+       "restSec": 120
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }

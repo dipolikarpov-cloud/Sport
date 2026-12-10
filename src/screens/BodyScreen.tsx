@@ -2,11 +2,17 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Page from '../components/Page'
 import { StatsLink } from '../features/stats/StatsCommon'
-import EmptyState from '../components/EmptyState'
 import Button from '../ui/Button'
 import { builtinExercises, muscleGroups } from '../content'
 import { listCustomExercises, archiveCustomExercise } from '../db/repos/customExercisesRepo'
-import { combineExercises, exercisesForGroup, groupName } from '../domain/catalog'
+import {
+  CATEGORY_LABELS,
+  MACHINES_NOTE,
+  combineExercises,
+  exercisesForGroup,
+  groupByCategory,
+  groupName,
+} from '../domain/catalog'
 import type { Exercise } from '../domain/types'
 import ExerciseEditor from '../features/exercises/ExerciseEditor'
 import { getProfile } from '../db/repos/profileRepo'
@@ -59,38 +65,40 @@ export default function BodyScreen() {
         <Button full onClick={startCreate}>
           + Своё упражнение
         </Button>
-        {groupExercises.length === 0 ? (
-          <EmptyState
-            title="Упражнений пока нет"
-            description="Каталог пуст — это нормально. Добавьте своё упражнение."
-          />
-        ) : (
-          <ul className={styles.list}>
-            {groupExercises.map((e) => (
-              <li key={e.id} className={styles.item}>
-                <span className={styles.name}>{e.name}</span>
-                {e.source === 'custom' && (
-                  <span className={styles.actions}>
-                    <button
-                      type="button"
-                      className={styles.action}
-                      onClick={() => startEdit(e as Exercise)}
-                    >
-                      Изменить
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.action}
-                      onClick={() => void archiveCustomExercise(e.id)}
-                    >
-                      В архив
-                    </button>
+        {groupByCategory(groupExercises).map(({ category, items }) => (
+          <section key={category} className={styles.category}>
+            <h3 className={styles.categoryTitle}>{CATEGORY_LABELS[category]}</h3>
+            {category === 'machines' && <p className={styles.note}>{MACHINES_NOTE}</p>}
+            <ul className={styles.list}>
+              {items.map((e) => (
+                <li key={e.id} className={styles.item}>
+                  <span className={styles.name}>
+                    {e.name}
+                    {e.description && <span className={styles.desc}>{e.description}</span>}
                   </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+                  {e.source === 'custom' && (
+                    <span className={styles.actions}>
+                      <button
+                        type="button"
+                        className={styles.action}
+                        onClick={() => startEdit(e as Exercise)}
+                      >
+                        Изменить
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.action}
+                        onClick={() => void archiveCustomExercise(e.id)}
+                      >
+                        В архив
+                      </button>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </Page>
     )
   }

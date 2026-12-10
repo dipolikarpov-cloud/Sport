@@ -39,18 +39,26 @@ export function buildSession(
 }
 
 function sessionExerciseFromPlan(pe: ProgramExercise, exerciseName: (id: string) => string): SessionExercise {
+  const warmups = pe.warmups ?? []
   return {
     id: newId(),
     exerciseId: pe.exerciseId,
     exerciseNameSnapshot: exerciseName(pe.exerciseId),
     plan: {
+      ...(pe.warmups?.length ? { warmupSets: pe.warmups.length } : {}),
       sets: pe.sets,
       repsMin: pe.repsMin,
       repsMax: pe.repsMax,
       restSec: pe.restSec,
       targetWeightKg: pe.targetWeightKg,
     },
-    sets: Array.from({ length: pe.sets }, (_, i) => newPlannedSet(i)),
+    sets: [
+      ...warmups.map((w, i) => ({ ...newPlannedSet(i), isWarmup: true, restSecPlanned: w.restSec })),
+      ...Array.from({ length: pe.sets }, (_, i) => ({
+        ...newPlannedSet(warmups.length + i),
+        restSecPlanned: pe.restSec,
+      })),
+    ],
   }
 }
 
@@ -203,7 +211,7 @@ export function latestRest(session: WorkoutSession): { completedAt: string; rest
     const restSec = ex.plan?.restSec ?? 90
     for (const s of ex.sets) {
       if (s.completedAt && (!latest || s.completedAt > latest.completedAt)) {
-        latest = { completedAt: s.completedAt, restSec }
+        latest = { completedAt: s.completedAt, restSec: s.restSecPlanned ?? restSec }
       }
     }
   }

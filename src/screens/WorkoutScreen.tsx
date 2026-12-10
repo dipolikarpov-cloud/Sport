@@ -6,6 +6,7 @@ import { StatsLink } from '../features/stats/StatsCommon'
 import EmptyState from '../components/EmptyState'
 import Button from '../ui/Button'
 import { builtinExercises } from '../content'
+import { formatPlan } from '../domain/programs'
 import { listCustomExercises } from '../db/repos/customExercisesRepo'
 import { listPrograms } from '../db/repos/programsRepo'
 import { getActiveWorkout, listWorkouts, saveWorkout } from '../db/repos/workoutsRepo'
@@ -232,8 +233,7 @@ function IdleView({
                         <li key={ex.id} className={styles.exerciseLine}>
                           <span>{nameFor(ex.exerciseId)}</span>
                           <span className={styles.planLine}>
-                            {ex.sets} ×{' '}
-                            {ex.repsMin === ex.repsMax ? ex.repsMin : `${ex.repsMin}–${ex.repsMax}`}
+                            {formatPlan(ex)}
                           </span>
                         </li>
                       ))}
@@ -365,11 +365,7 @@ function ActiveView({
                 <div className={styles.exBody}>
                   {ex.plan && (
                     <p className={styles.planLine}>
-                      {ex.plan.sets} ×{' '}
-                      {ex.plan.repsMin === ex.plan.repsMax
-                        ? ex.plan.repsMin
-                        : `${ex.plan.repsMin}–${ex.plan.repsMax}`}
-                      {ex.plan.restSec > 0 ? ` · отдых ${formatRestSec(ex.plan.restSec)}` : ''}
+                      {formatPlan(ex.plan)}
                       {ex.plan.targetWeightKg != null ? ` · цель ${ex.plan.targetWeightKg} кг` : ''}
                     </p>
                   )}

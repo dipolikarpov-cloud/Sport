@@ -224,3 +224,18 @@ describe('мутации по SessionExercise.id', () => {
     expect(done.exercises[1].sets[0].completedAt).toBeUndefined()
   })
 })
+
+describe('buildSession: разминочные подходы', () => {
+  it('создаёт разминку перед рабочими и отдых по плану для каждого подхода', () => {
+    const day = {
+      id: 'd',
+      name: 'День',
+      exercises: [{ id: 'pe', exerciseId: 'x', warmups: [{ restSec: 60 }, { restSec: 120 }], sets: 2, repsMin: 0, repsMax: 0, restSec: 150 }],
+    }
+    const s = buildSession(undefined, day, () => 'X')
+    const sets = s.exercises[0].sets
+    expect(sets.map((x) => x.isWarmup)).toEqual([true, true, false, false])
+    expect(sets.map((x) => x.restSecPlanned)).toEqual([60, 120, 150, 150])
+    expect(s.exercises[0].plan?.warmupSets).toBe(2)
+  })
+})
