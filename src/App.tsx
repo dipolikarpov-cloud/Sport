@@ -4,8 +4,6 @@ import { HashRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate 
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db/db'
 import { getActiveWorkout } from './db/repos/workoutsRepo'
-import { formatDurationSec, formatRestSec, latestRest, restRemainingSec } from './domain/workouts'
-import { useNow } from './hooks/useNow'
 import { initSync } from './sync/controller'
 import Onboarding from './features/onboarding/Onboarding'
 import BodyScreen from './screens/BodyScreen'
@@ -180,28 +178,17 @@ function AppShell() {
   )
 }
 
-// Плашка «Тренировка идёт» над нижней панелью на всех вкладках.
+// Плашка на других вкладках: есть начатая, но не сохранённая тренировка.
 function WorkoutBanner() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const active = useLiveQuery(() => getActiveWorkout(), [])
-  const now = useNow(!!active)
 
-  if (!active) return null
-
-  const total = formatDurationSec((now - Date.parse(active.startedAt)) / 1000)
-  const latest = latestRest(active)
-  const rest = latest ? restRemainingSec(latest.completedAt, latest.restSec, now) : null
-  const restText =
-    rest === null
-      ? null
-      : rest >= 0
-        ? `отдых ${formatRestSec(rest)}`
-        : `отдых +${formatRestSec(-rest)}`
+  if (!active || pathname === '/workout') return null
 
   return (
     <button type="button" className={styles.banner} onClick={() => navigate('/workout')}>
-      Тренировка идёт · {total}
-      {restText ? ` · ${restText}` : ''}
+      Тренировка не сохранена · открыть
     </button>
   )
 }

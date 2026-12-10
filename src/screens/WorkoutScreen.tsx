@@ -1,59 +1,77 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { db } from '../db/db'
 import Page from '../components/Page'
 import { StatsLink } from '../features/stats/StatsCommon'
 import EmptyState from '../components/EmptyState'
 import Button from '../ui/Button'
+import ActionSheet from '../ui/ActionSheet'
 import { builtinExercises } from '../content'
 import { formatPlan } from '../domain/programs'
 import { listCustomExercises } from '../db/repos/customExercisesRepo'
 import { listPrograms } from '../db/repos/programsRepo'
-import { getActiveWorkout, listWorkouts, saveWorkout } from '../db/repos/workoutsRepo'
+import {
+  getActiveWorkout,
+  getWorkout,
+  listWorkouts,
+  saveWorkout,
+  softDeleteWorkout,
+} from '../db/repos/workoutsRepo'
 import { combineExercises, exerciseName } from '../domain/catalog'
 import type { CatalogExercise } from '../domain/catalog'
-import { formatDateRu } from '../domain/date'
+import { formatDateRu, todayLocalDate } from '../domain/date'
 import { parseDecimalInput } from '../domain/parse'
 import {
   addExerciseToSession,
   addExtraSet,
   bestStatsAcross,
   buildSession,
-  completeSet,
   computeSessionStats,
+  exerciseHasData,
+  finalizeSession,
   findLastSessionForDay,
-  finishSession,
-  formatRestSec,
+  isSetFilled,
   lastExerciseInSession,
-  latestRest,
   performedSetsInOrder,
-  prefillSet,
+  removeSessionExercise,
   removeSet,
   replaceSessionExercise,
-  restRemainingSec,
-  skipSessionExercise,
+  sessionHasData,
   updateSet,
 } from '../domain/workouts'
-import type { PerformedSet, Program, WorkoutSession } from '../domain/types'
-import { useNow } from '../hooks/useNow'
+import type { PerformedSet, Program, SessionExercise, WorkoutSession } from '../domain/types'
+import { useLongPress } from '../hooks/useLongPress'
 import { useWakeLock } from '../hooks/useWakeLock'
 import ExerciseEditor from '../features/exercises/ExerciseEditor'
 import styles from './WorkoutScreen.module.css'
 
-type View = 'idle' | 'active' | 'summary'
+// Редактор тренировки.
+// new  — новая: в базу попадает, только когда вписан хотя бы один подход;
+//        «Выйти без сохранения» убирает её целиком.
+// edit — уже сохранённая: правки живут в памяти до «Сохранить».
+interface EditorState {
+  session: WorkoutSession
+  mode: 'new' | 'edit'
+  persisted: boolean
+  dirty: boolean
+}
+
+type Catalog = ReturnType<typeof combineExercises>
 
 export default function WorkoutScreen() {
-  const [view, setView] = useState<View>('idle')
-  const [session, setSessionState] = useState<WorkoutSession | null>(null)
+  const [editor, setEditorState] = useState<EditorState | null>(null)
+  const editorRef = useRef<EditorState | null>(null)
   const [finished, setFinished] = useState<WorkoutSession | null>(null)
-  const sessionRef = useRef<WorkoutSession | null>(null)
+  const [flash, setFlash] = useState<string | null>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
 
   const programs = useLiveQuery(() => listPrograms(), [], [])
   const customExercises = useLiveQuery(() => listCustomExercises(), [], [])
   const completedWorkouts = useLiveQuery(() => listWorkouts(), [], [])
   const profile = useLiveQuery(() => db.profile.toCollection().first(), [])
 
-  const now = useNow(view === 'active')
   const [keepAwake, setKeepAwake] = useState(() => {
     try {
       return localStorage.getItem('sport.keepAwake') === '1'
@@ -61,39 +79,44 @@ export default function WorkoutScreen() {
       return false
     }
   })
-  useWakeLock(keepAwake && view === 'active')
+  useWakeLock(keepAwake && editor !== null)
 
   const catalog = combineExercises(builtinExercises, customExercises ?? [])
   const activeProgram = (programs ?? []).find((p) => p.id === profile?.activeProgramId)
 
-  function setSession(s: WorkoutSession | null) {
-    sessionRef.current = s
-    setSessionState(s)
+  function setEditor(next: EditorState | null) {
+    editorRef.current = next
+    setEditorState(next)
   }
 
-  function mutate(fn: (s: WorkoutSession) => WorkoutSession) {
-    const current = sessionRef.current
-    if (!current) return
-    const next = fn(current)
-    sessionRef.current = next
-    setSessionState(next)
-    void saveWorkout(next)
+  function showFlash(text: string) {
+    setFlash(text)
+    window.setTimeout(() => setFlash((cur) => (cur === text ? null : cur)), 3500)
   }
 
-  // Загрузка незавершённой тренировки при входе на вкладку.
+  // Незавершённая (уже с данными) тренировка — открыть при входе на вкладку.
+  // Переход из статистики «Изменить» — открыть нужную тренировку.
+  const editId = (location.state as { editWorkoutId?: string } | null)?.editWorkoutId
   useEffect(() => {
     let cancelled = false
-    void getActiveWorkout().then((s) => {
-      if (!cancelled && s && !sessionRef.current) {
-        sessionRef.current = s
-        setSessionState(s)
-        setView('active')
-      }
-    })
+    if (editId) {
+      void getWorkout(editId).then((s) => {
+        if (cancelled) return
+        if (s && !s.deletedAt)
+          setEditor({ session: s, mode: 'edit', persisted: true, dirty: false })
+        navigate('/workout', { replace: true, state: null })
+      })
+    } else if (!editorRef.current) {
+      void getActiveWorkout().then((s) => {
+        if (!cancelled && s && !editorRef.current) {
+          setEditor({ session: s, mode: 'new', persisted: true, dirty: false })
+        }
+      })
+    }
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [editId, navigate])
 
   function toggleKeepAwake() {
     const next = !keepAwake
@@ -106,362 +129,730 @@ export default function WorkoutScreen() {
   }
 
   const nameFor = (id: string) => exerciseName(catalog, id)
-
-  function startFree() {
-    const s = buildSession(undefined, undefined, nameFor)
-    void saveWorkout(s).then(() => {
-      setSession(s)
-      setView('active')
-    })
+  const isBodyweight = (id: string) => {
+    const e = catalog.find((x) => x.id === id)
+    return e?.metric === 'bodyweight_reps' || e?.equipment === 'bodyweight'
   }
 
-  function startDay(program: Program, dayIndex: number) {
+  function openFree() {
+    const s = buildSession(undefined, undefined, nameFor, todayLocalDate())
+    setEditor({ session: s, mode: 'new', persisted: false, dirty: false })
+  }
+
+  function openDay(program: Program, dayIndex: number) {
     const day = program.days[dayIndex]
-    const s = buildSession(program, day, nameFor)
-    void saveWorkout(s).then(() => {
-      setSession(s)
-      setView('active')
-    })
+    const s = buildSession(program, day, nameFor, todayLocalDate(), undefined, isBodyweight)
+    setEditor({ session: s, mode: 'new', persisted: false, dirty: false })
   }
 
-  function handleFinish() {
-    const current = sessionRef.current
-    if (!current) return
-    const done = finishSession(current)
-    sessionRef.current = null
-    setSessionState(null)
-    setFinished(done)
-    setView('summary')
-    void saveWorkout(done)
+  function openExisting(session: WorkoutSession) {
+    setEditor({ session, mode: 'edit', persisted: true, dirty: false })
   }
 
-  if (view === 'summary' && finished) {
+  async function deleteWorkout(session: WorkoutSession) {
+    const name = session.dayNameSnapshot ?? session.programNameSnapshot ?? 'Тренировка'
+    if (!window.confirm(`Удалить тренировку «${name}» за ${formatDateRu(session.date)}?`))
+      return false
+    await softDeleteWorkout(session.id)
+    showFlash('Тренировка удалена')
+    return true
+  }
+
+  function mutate(fn: (s: WorkoutSession) => WorkoutSession) {
+    const cur = editorRef.current
+    if (!cur) return
+    const next: EditorState = { ...cur, session: fn(cur.session), dirty: true }
+    if (cur.mode === 'new') {
+      // Черновик хранится в базе, только пока в нём есть хоть одна запись.
+      if (sessionHasData(next.session)) {
+        next.persisted = true
+        void saveWorkout(next.session)
+      } else if (cur.persisted) {
+        next.persisted = false
+        void softDeleteWorkout(next.session.id)
+      }
+    }
+    setEditor(next)
+  }
+
+  async function handleCancel() {
+    const cur = editorRef.current
+    if (!cur) return
+    if (cur.mode === 'new') {
+      if (
+        sessionHasData(cur.session) &&
+        !window.confirm('Выйти без сохранения? Введённое пропадёт.')
+      )
+        return
+      if (cur.persisted) await softDeleteWorkout(cur.session.id)
+      setEditor(null)
+      showFlash('Тренировка не сохранена')
+    } else {
+      if (cur.dirty && !window.confirm('Выйти без сохранения изменений?')) return
+      setEditor(null)
+    }
+  }
+
+  async function handleSave() {
+    const cur = editorRef.current
+    if (!cur) return
+    if (!sessionHasData(cur.session)) {
+      if (cur.mode === 'new') {
+        if (cur.persisted) await softDeleteWorkout(cur.session.id)
+        setEditor(null)
+        showFlash('Ничего не вписано — тренировка не сохранена')
+        return
+      }
+      if (!window.confirm('В тренировке не осталось подходов. Удалить её?')) return
+      await softDeleteWorkout(cur.session.id)
+      setEditor(null)
+      showFlash('Тренировка удалена')
+      return
+    }
+    const done = await saveWorkout(finalizeSession(cur.session))
+    setEditor(null)
+    if (cur.mode === 'new') setFinished(done)
+    else showFlash('Изменения сохранены')
+  }
+
+  async function handleDeleteFromEditor() {
+    const cur = editorRef.current
+    if (!cur) return
+    if (cur.mode === 'new' && !cur.persisted) {
+      setEditor(null)
+      return
+    }
+    if (await deleteWorkout(cur.session)) setEditor(null)
+  }
+
+  if (finished) {
     return (
       <SummaryView
         finished={finished}
         completedWorkouts={completedWorkouts ?? []}
         catalog={catalog}
-        onDone={() => {
-          setFinished(null)
-          setView('idle')
-        }}
+        onDone={() => setFinished(null)}
       />
     )
   }
 
-  if (view === 'active' && session) {
+  if (editor) {
     return (
-      <ActiveView
-        session={session}
+      <WorkoutEditor
+        editor={editor}
         completedWorkouts={completedWorkouts ?? []}
         catalog={catalog}
-        now={now}
+        isBodyweight={isBodyweight}
         keepAwake={keepAwake}
         onToggleKeepAwake={toggleKeepAwake}
         mutate={mutate}
-        onFinish={handleFinish}
+        onCancel={() => void handleCancel()}
+        onSave={() => void handleSave()}
+        onDelete={() => void handleDeleteFromEditor()}
       />
     )
   }
 
   return (
-    <IdleView
+    <HomeView
       activeProgram={activeProgram}
       completedWorkouts={completedWorkouts ?? []}
-      nameFor={nameFor}
-      onStartFree={startFree}
-      onStartDay={startDay}
+      flash={flash}
+      onOpenFree={openFree}
+      onOpenDay={openDay}
+      onOpenExisting={openExisting}
+      onDelete={(s) => void deleteWorkout(s)}
     />
   )
 }
 
-// ---- Состояние А: нет активной тренировки ----
+// ---- Главный экран вкладки ----
 
-function IdleView({
+function HomeView({
   activeProgram,
   completedWorkouts,
-  nameFor,
-  onStartFree,
-  onStartDay,
+  flash,
+  onOpenFree,
+  onOpenDay,
+  onOpenExisting,
+  onDelete,
 }: {
   activeProgram: Program | undefined
   completedWorkouts: WorkoutSession[]
-  nameFor: (id: string) => string
-  onStartFree: () => void
-  onStartDay: (program: Program, dayIndex: number) => void
+  flash: string | null
+  onOpenFree: () => void
+  onOpenDay: (program: Program, dayIndex: number) => void
+  onOpenExisting: (s: WorkoutSession) => void
+  onDelete: (s: WorkoutSession) => void
 }) {
-  const [previewDay, setPreviewDay] = useState<number | null>(null)
+  const [menuFor, setMenuFor] = useState<WorkoutSession | null>(null)
+  const [showAll, setShowAll] = useState(false)
 
   let nextDay = 0
   if (activeProgram) {
-    const last = completedWorkouts
-      .filter((w) => w.programId === activeProgram.id)
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))[0]
+    const last = completedWorkouts.find((w) => w.programId === activeProgram.id)
     if (last && activeProgram.days.length > 0) {
       const idx = activeProgram.days.findIndex((d) => d.id === last.programDayId)
       if (idx >= 0) nextDay = (idx + 1) % activeProgram.days.length
     }
   }
 
-  const recent = completedWorkouts.slice(0, 3)
+  const shown = showAll ? completedWorkouts : completedWorkouts.slice(0, 7)
 
   return (
     <Page title="Тренировка" action={<StatsLink to="/stats/workout" />}>
+      {flash && (
+        <div className={styles.flash} role="status">
+          {flash}
+        </div>
+      )}
+
       {activeProgram ? (
         <section className={styles.card}>
           <h2 className={styles.programName}>{activeProgram.name}</h2>
-          {activeProgram.days.map((day, i) => {
-            const isNext = i === nextDay
-            const open = previewDay === i
-            return (
-              <div key={day.id} className={styles.dayBlock}>
-                <button
-                  type="button"
-                  className={isNext ? `${styles.dayRow} ${styles.dayNext}` : styles.dayRow}
-                  onClick={() => setPreviewDay(open ? null : i)}
-                >
-                  <span>
+          <p className={styles.hint}>Выберите тренировку — откроется список упражнений.</p>
+          <div className={styles.dayList}>
+            {activeProgram.days.map((day, i) => (
+              <button
+                key={day.id}
+                type="button"
+                className={styles.dayButton}
+                onClick={() => onOpenDay(activeProgram, i)}
+              >
+                <span className={styles.dayText}>
+                  <span className={styles.dayName}>
                     {day.name}
-                    {isNext && <span className={styles.nextBadge}>следующий</span>}
+                    {i === nextDay && <span className={styles.nextBadge}>следующая</span>}
                   </span>
-                  <span className={styles.chevron}>{open ? '▾' : '▸'}</span>
-                </button>
-                {open && (
-                  <div className={styles.dayPreview}>
-                    <ul className={styles.exerciseList}>
-                      {day.exercises.map((ex) => (
-                        <li key={ex.id} className={styles.exerciseLine}>
-                          <span>{nameFor(ex.exerciseId)}</span>
-                          <span className={styles.planLine}>
-                            {formatPlan(ex)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Button full onClick={() => onStartDay(activeProgram, i)}>
-                      Начать тренировку
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )
-          })}
+                  <span className={styles.daySub}>{exercisesCount(day.exercises.length)}</span>
+                </span>
+                <span className={styles.chevron}>›</span>
+              </button>
+            ))}
+          </div>
         </section>
       ) : (
         <EmptyState
           title="Нет активной программы"
-          description="Выберите программу на вкладке «Программы» или начните свободную тренировку."
+          description="Выберите программу на вкладке «Программы» или запишите свободную тренировку."
         />
       )}
 
-      <Button full variant="secondary" onClick={onStartFree}>
+      <Button full variant="secondary" onClick={onOpenFree}>
         Свободная тренировка
       </Button>
 
-      {recent.length > 0 && (
-        <section className={styles.card}>
-          <h3 className={styles.sectionTitle}>Последние тренировки</h3>
+      {completedWorkouts.length > 0 && (
+        <section className={styles.card} style={{ marginTop: 16 }}>
+          <h3 className={styles.sectionTitle}>Записанные тренировки</h3>
+          <p className={styles.hint}>Нажмите, чтобы открыть. Зажмите — изменить или удалить.</p>
           <ul className={styles.recentList}>
-            {recent.map((w) => (
-              <li key={w.id} className={styles.recentItem}>
-                <span>{formatDateRu(w.date)}</span>
-                <span className={styles.recentName}>
-                  {w.programNameSnapshot ?? w.dayNameSnapshot ?? 'Тренировка'}
-                </span>
-              </li>
+            {shown.map((w) => (
+              <WorkoutRow
+                key={w.id}
+                session={w}
+                onOpen={() => onOpenExisting(w)}
+                onMenu={() => setMenuFor(w)}
+              />
             ))}
           </ul>
+          {completedWorkouts.length > shown.length && (
+            <Button full variant="secondary" onClick={() => setShowAll(true)}>
+              Показать все ({completedWorkouts.length})
+            </Button>
+          )}
         </section>
+      )}
+
+      {menuFor && (
+        <ActionSheet
+          title={`${formatDateRu(menuFor.date)} · ${workoutTitle(menuFor)}`}
+          actions={[
+            { label: 'Изменить', onSelect: () => onOpenExisting(menuFor) },
+            { label: 'Удалить', danger: true, onSelect: () => onDelete(menuFor) },
+          ]}
+          onClose={() => setMenuFor(null)}
+        />
       )}
     </Page>
   )
 }
 
-// ---- Состояние Б: тренировка идёт ----
-
-function ActiveView({
+function WorkoutRow({
   session,
+  onOpen,
+  onMenu,
+}: {
+  session: WorkoutSession
+  onOpen: () => void
+  onMenu: () => void
+}) {
+  const press = useLongPress(onMenu, onOpen)
+  const stats = computeSessionStats(session)
+  return (
+    <li className={styles.recentItem}>
+      <button type="button" className={`${styles.recentMain} ${styles.pressable}`} {...press}>
+        <span className={styles.recentDate}>{formatDateRu(session.date)}</span>
+        <span className={styles.recentName}>
+          {workoutTitle(session)} · {stats.setCount} подх.
+        </span>
+      </button>
+      <button type="button" className={styles.moreBtn} onClick={onMenu} aria-label="Действия">
+        ⋯
+      </button>
+    </li>
+  )
+}
+
+function workoutTitle(s: WorkoutSession): string {
+  return s.dayNameSnapshot ?? s.programNameSnapshot ?? 'Свободная тренировка'
+}
+
+function exercisesCount(n: number): string {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return `${n} упражнение`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} упражнения`
+  return `${n} упражнений`
+}
+
+// ---- Редактор тренировки: список упражнений → упражнение с подходами ----
+
+function WorkoutEditor({
+  editor,
   completedWorkouts,
   catalog,
-  now,
+  isBodyweight,
   keepAwake,
   onToggleKeepAwake,
   mutate,
-  onFinish,
+  onCancel,
+  onSave,
+  onDelete,
 }: {
-  session: WorkoutSession
+  editor: EditorState
   completedWorkouts: WorkoutSession[]
-  catalog: ReturnType<typeof combineExercises>
-  now: number
+  catalog: Catalog
+  isBodyweight: (id: string) => boolean
   keepAwake: boolean
   onToggleKeepAwake: () => void
   mutate: (fn: (s: WorkoutSession) => WorkoutSession) => void
-  onFinish: () => void
+  onCancel: () => void
+  onSave: () => void
+  onDelete: () => void
 }) {
-  const [expandedId, setExpandedId] = useState<string | null>(session.exercises[0]?.id ?? null)
+  const { session, mode } = editor
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [exMenu, setExMenu] = useState<SessionExercise | null>(null)
   const [picker, setPicker] = useState<
     null | { mode: 'add' } | { mode: 'replace'; sessionExerciseId: string }
   >(null)
 
-  // Последняя завершённая тренировка по каждому упражнению.
-  const lastByExercise: Record<string, WorkoutSession> = {}
-  for (const ex of session.exercises) {
-    const last = completedWorkouts
-      .filter((w) => lastExerciseInSession(w, ex.exerciseId))
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))[0]
-    if (last) lastByExercise[ex.exerciseId] = last
+  const others = completedWorkouts.filter((w) => w.id !== session.id)
+  const openIndex = session.exercises.findIndex((e) => e.id === openId)
+  const openEx = openIndex >= 0 ? session.exercises[openIndex] : undefined
+  const title = workoutTitle(session)
+
+  const header = (
+    <div className={styles.editorBar}>
+      <button type="button" className={styles.barBtn} onClick={onCancel}>
+        {mode === 'new' ? 'Выйти без сохранения' : 'Отмена'}
+      </button>
+      <button type="button" className={`${styles.barBtn} ${styles.barSave}`} onClick={onSave}>
+        Сохранить
+      </button>
+    </div>
+  )
+
+  const pickerEl = picker && (
+    <PickerOverlay
+      mode={picker.mode}
+      catalog={catalog}
+      onPick={(e) => {
+        if (picker.mode === 'replace') {
+          mutate((cur) => replaceSessionExercise(cur, picker.sessionExerciseId, e.id, e.name))
+        } else {
+          mutate((cur) => addExerciseToSession(cur, e.id, e.name, undefined, isBodyweight(e.id)))
+        }
+        setPicker(null)
+      }}
+      onClose={() => setPicker(null)}
+    />
+  )
+
+  if (openEx) {
+    return (
+      <Page title={title}>
+        {header}
+        <ExerciseDetail
+          key={openEx.id}
+          exercise={openEx}
+          position={`${openIndex + 1} из ${session.exercises.length}`}
+          lastSession={others.find((w) => lastExerciseInSession(w, openEx.exerciseId))}
+          mutate={mutate}
+          onBack={() => setOpenId(null)}
+          onPrev={openIndex > 0 ? () => setOpenId(session.exercises[openIndex - 1].id) : undefined}
+          onNext={
+            openIndex < session.exercises.length - 1
+              ? () => setOpenId(session.exercises[openIndex + 1].id)
+              : undefined
+          }
+        />
+      </Page>
+    )
   }
-
-  // Текущий таймер отдыха — от последнего зафиксированного подхода.
-  const latest = latestRest(session)
-  const restRemaining = latest ? restRemainingSec(latest.completedAt, latest.restSec, now) : null
-
-  const title = session.dayNameSnapshot ?? session.programNameSnapshot ?? 'Свободная тренировка'
 
   return (
     <Page title={title}>
-      <div className={styles.headerRow}>
-        <label className={styles.keepAwake}>
-          <input type="checkbox" checked={keepAwake} onChange={onToggleKeepAwake} />
-          Не гасить экран
-        </label>
-      </div>
+      {header}
 
-      {restRemaining !== null && (
-        <div
-          className={restRemaining >= 0 ? styles.restBar : `${styles.restBar} ${styles.restOver}`}
-        >
-          {restRemaining >= 0
-            ? `Отдых ${formatRestSec(restRemaining)}`
-            : `Перебор +${formatRestSec(-restRemaining)}`}
-        </div>
+      <label className={styles.dateRow}>
+        <span>Дата</span>
+        <input
+          type="date"
+          className={styles.dateInput}
+          value={session.date}
+          max={todayLocalDate()}
+          onChange={(e) => {
+            const date = e.target.value
+            if (date) mutate((cur) => ({ ...cur, date }))
+          }}
+        />
+      </label>
+
+      {session.exercises.length === 0 && (
+        <EmptyState title="Упражнений пока нет" description="Добавьте первое упражнение." />
       )}
 
-      <div className={styles.exercises}>
-        {session.exercises.map((ex) => {
-          const expanded = expandedId === ex.id
-          const doneCount = ex.sets.filter((s) => s.completedAt && !s.isWarmup).length
-          const last = lastByExercise[ex.exerciseId]
-          const lastEx = last ? lastExerciseInSession(last, ex.exerciseId) : undefined
-          const lastSets = lastEx ? performedSetsInOrder(lastEx) : undefined
-
-          return (
-            <section
-              key={ex.id}
-              className={ex.skipped ? `${styles.exercise} ${styles.skipped}` : styles.exercise}
-            >
-              <button
-                type="button"
-                className={styles.exHeader}
-                onClick={() => setExpandedId(expanded ? null : ex.id)}
-              >
-                <span className={styles.exName}>{ex.exerciseNameSnapshot}</span>
-                <span className={styles.exProgress}>
-                  {expanded ? '▾' : `${doneCount}/${ex.plan?.sets ?? ex.sets.length} ▸`}
-                </span>
-              </button>
-
-              {expanded && (
-                <div className={styles.exBody}>
-                  {ex.plan && (
-                    <p className={styles.planLine}>
-                      {formatPlan(ex.plan)}
-                      {ex.plan.targetWeightKg != null ? ` · цель ${ex.plan.targetWeightKg} кг` : ''}
-                    </p>
-                  )}
-                  {last && (
-                    <p className={styles.lastTime}>
-                      В прошлый раз ({formatDateRu(last.date)}): {formatLastSets(lastSets)}
-                    </p>
-                  )}
-
-                  {ex.sets.map((s, i) => (
-                    <SetRow
-                      key={s.id}
-                      set={s}
-                      suggested={prefillSet(ex.plan, lastSets, i)}
-                      onDraft={(patch) => mutate((cur) => updateSet(cur, ex.id, s.id, patch))}
-                      onComplete={() => mutate((cur) => completeSet(cur, ex.id, s.id))}
-                      onRemove={() => mutate((cur) => removeSet(cur, ex.id, s.id))}
-                      onToggleWarmup={(w) =>
-                        mutate((cur) => updateSet(cur, ex.id, s.id, { isWarmup: w }))
-                      }
-                      onRestChange={(sec) =>
-                        mutate((cur) => updateSet(cur, ex.id, s.id, { restSecActual: sec }))
-                      }
-                    />
-                  ))}
-
-                  <div className={styles.exActions}>
-                    <Button
-                      variant="secondary"
-                      onClick={() => mutate((cur) => addExtraSet(cur, ex.id))}
-                    >
-                      + Подход
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => mutate((cur) => skipSessionExercise(cur, ex.id, !ex.skipped))}
-                    >
-                      {ex.skipped ? 'Вернуть' : 'Пропустить'}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => setPicker({ mode: 'replace', sessionExerciseId: ex.id })}
-                    >
-                      Заменить
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </section>
-          )
-        })}
-      </div>
+      <ol className={styles.exList}>
+        {session.exercises.map((ex, i) => (
+          <ExerciseRow
+            key={ex.id}
+            index={i}
+            exercise={ex}
+            onOpen={() => setOpenId(ex.id)}
+            onMenu={() => setExMenu(ex)}
+          />
+        ))}
+      </ol>
 
       <Button full variant="secondary" onClick={() => setPicker({ mode: 'add' })}>
         + Добавить упражнение
       </Button>
-      <Button full variant="secondary" onClick={onFinish}>
-        Завершить тренировку
-      </Button>
 
-      {picker && (
-        <PickerOverlay
-          mode={picker.mode}
-          sessionExerciseId={picker.mode === 'replace' ? picker.sessionExerciseId : undefined}
-          catalog={catalog}
-          onAdd={(e) => {
-            mutate((cur) => addExerciseToSession(cur, e.id, e.name))
-            setPicker(null)
-          }}
-          onReplace={(sessionExerciseId, e) => {
-            mutate((cur) => replaceSessionExercise(cur, sessionExerciseId, e.id, e.name))
-            setPicker(null)
-          }}
-          onClose={() => setPicker(null)}
+      <label className={styles.keepAwake}>
+        <input type="checkbox" checked={keepAwake} onChange={onToggleKeepAwake} />
+        Не гасить экран
+      </label>
+
+      {(mode === 'edit' || editor.persisted) && (
+        <button type="button" className={styles.deleteWorkout} onClick={onDelete}>
+          Удалить тренировку
+        </button>
+      )}
+
+      {exMenu && (
+        <ActionSheet
+          title={exMenu.exerciseNameSnapshot}
+          actions={[
+            { label: 'Изменить подходы', onSelect: () => setOpenId(exMenu.id) },
+            {
+              label: 'Заменить упражнение',
+              onSelect: () => setPicker({ mode: 'replace', sessionExerciseId: exMenu.id }),
+            },
+            {
+              label: 'Удалить',
+              danger: true,
+              onSelect: () => {
+                if (
+                  !exerciseHasData(exMenu) ||
+                  window.confirm(`Удалить «${exMenu.exerciseNameSnapshot}» со всеми подходами?`)
+                ) {
+                  mutate((cur) => removeSessionExercise(cur, exMenu.id))
+                }
+              },
+            },
+          ]}
+          onClose={() => setExMenu(null)}
         />
       )}
+      {pickerEl}
     </Page>
   )
 }
 
+function ExerciseRow({
+  index,
+  exercise,
+  onOpen,
+  onMenu,
+}: {
+  index: number
+  exercise: SessionExercise
+  onOpen: () => void
+  onMenu: () => void
+}) {
+  const press = useLongPress(onMenu, onOpen)
+  const filled = exercise.sets.filter(isSetFilled).length
+  const total = exercise.sets.length
+  const status = filled === 0 ? `${total} подх.` : `${filled} из ${total}`
+  return (
+    <li className={styles.exItem}>
+      <button
+        type="button"
+        className={`${styles.exRowBtn} ${styles.pressable} ${filled > 0 && filled >= total ? styles.exDone : ''}`}
+        {...press}
+      >
+        <span className={styles.exNum}>{index + 1}</span>
+        <span className={styles.exText}>
+          <span className={styles.exName}>{exercise.exerciseNameSnapshot}</span>
+          {exercise.plan && <span className={styles.exPlan}>{formatPlan(exercise.plan)}</span>}
+        </span>
+        <span className={styles.exStatus}>{status}</span>
+      </button>
+    </li>
+  )
+}
+
+function ExerciseDetail({
+  exercise,
+  position,
+  lastSession,
+  mutate,
+  onBack,
+  onPrev,
+  onNext,
+}: {
+  exercise: SessionExercise
+  position: string
+  lastSession: WorkoutSession | undefined
+  mutate: (fn: (s: WorkoutSession) => WorkoutSession) => void
+  onBack: () => void
+  onPrev?: () => void
+  onNext?: () => void
+}) {
+  const [menuFor, setMenuFor] = useState<PerformedSet | null>(null)
+  const focusRefs = useRef<Record<string, HTMLInputElement | null>>({})
+  const lastEx = lastSession ? lastExerciseInSession(lastSession, exercise.exerciseId) : undefined
+  const lastSets = lastEx ? performedSetsInOrder(lastEx).filter((s) => s.completedAt) : []
+  const lastWarm = lastSets.filter((s) => s.isWarmup)
+  const lastWork = lastSets.filter((s) => !s.isWarmup)
+
+  const warmTotal = exercise.sets.filter((s) => s.isWarmup).length
+  const labelled = exercise.sets.map((s, i) => {
+    const n = exercise.sets.slice(0, i + 1).filter((x) => !!x.isWarmup === !!s.isWarmup).length
+    const prev = s.isWarmup ? lastWarm[n - 1] : lastWork[n - 1]
+    return { set: s, n, prev }
+  })
+
+  return (
+    <div>
+      <button type="button" className={styles.backBtn} onClick={onBack}>
+        ‹ Все упражнения
+      </button>
+      <div className={styles.detailHead}>
+        <span className={styles.position}>Упражнение {position}</span>
+        <h2 className={styles.detailName}>{exercise.exerciseNameSnapshot}</h2>
+        {exercise.plan && <p className={styles.exPlan}>{formatPlan(exercise.plan)}</p>}
+        {lastSession && (
+          <p className={styles.exPlan}>
+            В прошлый раз ({formatDateRu(lastSession.date)}): {formatSets(lastSets)}
+          </p>
+        )}
+      </div>
+
+      {labelled.map(({ set, n, prev }) => (
+        <SetCard
+          key={set.id}
+          set={set}
+          label={
+            set.isWarmup
+              ? `Разминочный подход${warmTotal > 1 ? ` ${n}` : ''}`
+              : `Рабочий подход ${n}`
+          }
+          prev={prev}
+          inputRef={(el) => {
+            focusRefs.current[set.id] = el
+          }}
+          onChange={(patch) => mutate((cur) => updateSet(cur, exercise.id, set.id, patch))}
+          onMenu={() => setMenuFor(set)}
+        />
+      ))}
+
+      <Button
+        full
+        variant="secondary"
+        onClick={() => mutate((cur) => addExtraSet(cur, exercise.id))}
+      >
+        + Подход
+      </Button>
+
+      <div className={styles.navRow}>
+        <Button variant="secondary" disabled={!onPrev} onClick={onPrev}>
+          ‹ Предыдущее
+        </Button>
+        {onNext ? (
+          <Button onClick={onNext}>Следующее ›</Button>
+        ) : (
+          <Button onClick={onBack}>К списку</Button>
+        )}
+      </div>
+
+      {menuFor && (
+        <ActionSheet
+          title={menuFor.isWarmup ? 'Разминочный подход' : 'Рабочий подход'}
+          actions={[
+            {
+              label: 'Изменить',
+              onSelect: () => window.setTimeout(() => focusRefs.current[menuFor.id]?.focus(), 50),
+            },
+            {
+              label: menuFor.isWarmup ? 'Сделать рабочим' : 'Сделать разминочным',
+              onSelect: () =>
+                mutate((cur) =>
+                  updateSet(cur, exercise.id, menuFor.id, { isWarmup: !menuFor.isWarmup }),
+                ),
+            },
+            {
+              label: 'Удалить подход',
+              danger: true,
+              onSelect: () => mutate((cur) => removeSet(cur, exercise.id, menuFor.id)),
+            },
+          ]}
+          onClose={() => setMenuFor(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+function numStr(v: number | undefined): string {
+  return v == null ? '' : String(v).replace('.', ',')
+}
+
+function SetCard({
+  set,
+  label,
+  prev,
+  inputRef,
+  onChange,
+  onMenu,
+}: {
+  set: PerformedSet
+  label: string
+  prev: PerformedSet | undefined
+  inputRef: (el: HTMLInputElement | null) => void
+  onChange: (patch: Partial<PerformedSet>) => void
+  onMenu: () => void
+}) {
+  const [weight, setWeight] = useState(() => numStr(set.weightKg))
+  const [reps, setReps] = useState(() => numStr(set.reps))
+  const [rest, setRest] = useState(() =>
+    set.restSecActual != null ? numStr(Math.round((set.restSecActual / 60) * 100) / 100) : '',
+  )
+  const press = useLongPress(onMenu)
+  const filled = isSetFilled(set)
+
+  return (
+    <div
+      className={[
+        styles.setCard,
+        set.isWarmup ? styles.setWarm : '',
+        filled ? styles.setFilled : '',
+      ].join(' ')}
+    >
+      <div className={`${styles.setHead} ${styles.pressable}`} {...press}>
+        <span className={styles.setLabel}>{label}</span>
+        <button
+          type="button"
+          className={styles.moreBtn}
+          onClick={(e) => {
+            e.stopPropagation()
+            onMenu()
+          }}
+          aria-label="Действия с подходом"
+        >
+          ⋯
+        </button>
+      </div>
+      <div className={styles.setFields}>
+        <label className={styles.field}>
+          <span>Вес, кг</span>
+          <input
+            ref={inputRef}
+            inputMode="decimal"
+            value={weight}
+            placeholder={prev?.weightKg != null ? numStr(prev.weightKg) : '—'}
+            onChange={(e) => {
+              setWeight(e.target.value)
+              const v = parseDecimalInput(e.target.value)
+              onChange({ weightKg: v ?? undefined })
+            }}
+          />
+        </label>
+        <label className={styles.field}>
+          <span>Повторения</span>
+          <input
+            inputMode="numeric"
+            value={reps}
+            placeholder={prev?.reps != null ? String(prev.reps) : '—'}
+            onChange={(e) => {
+              const clean = e.target.value.replace(/\D/g, '')
+              setReps(clean)
+              onChange({ reps: clean ? parseInt(clean, 10) : undefined })
+            }}
+          />
+        </label>
+        <label className={styles.field}>
+          <span>Отдых, мин</span>
+          <input
+            inputMode="decimal"
+            value={rest}
+            placeholder="—"
+            onChange={(e) => {
+              setRest(e.target.value)
+              const v = parseDecimalInput(e.target.value)
+              onChange({ restSecActual: v != null ? Math.round(v * 60) : undefined })
+            }}
+          />
+        </label>
+      </div>
+      {prev && (
+        <div className={styles.prevHint}>
+          В прошлый раз: {prev.weightKg != null ? `${numStr(prev.weightKg)} кг × ` : ''}
+          {prev.reps ?? '—'}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function formatSets(sets: PerformedSet[]): string {
+  if (sets.length === 0) return '—'
+  return sets
+    .map((s) => {
+      if (s.weightKg != null && s.reps != null) return `${numStr(s.weightKg)}×${s.reps}`
+      if (s.reps != null) return `${s.reps} повт.`
+      return `${s.durationSec ?? 0} с`
+    })
+    .join(', ')
+}
+
 function PickerOverlay({
   mode,
-  sessionExerciseId,
   catalog,
-  onAdd,
-  onReplace,
+  onPick,
   onClose,
 }: {
   mode: 'add' | 'replace'
-  sessionExerciseId?: string
   catalog: CatalogExercise[]
-  onAdd: (e: CatalogExercise) => void
-  onReplace: (sessionExerciseId: string, e: CatalogExercise) => void
+  onPick: (e: CatalogExercise) => void
   onClose: () => void
 }) {
   const [creating, setCreating] = useState(false)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const list = q ? catalog.filter((e) => e.name.toLowerCase().includes(q)) : catalog
 
   return (
     <div className={styles.pickerOverlay}>
@@ -469,8 +860,7 @@ function PickerOverlay({
         {creating ? (
           <ExerciseEditor
             onSaved={(exercise) => {
-              if (mode === 'replace' && sessionExerciseId) onReplace(sessionExerciseId, exercise)
-              else onAdd(exercise)
+              onPick(exercise)
               setCreating(false)
             }}
             onClose={() => setCreating(false)}
@@ -480,17 +870,16 @@ function PickerOverlay({
             <h3 className={styles.pickerTitle}>
               {mode === 'replace' ? 'Заменить упражнение' : 'Добавить упражнение'}
             </h3>
+            <input
+              className={styles.search}
+              placeholder="Поиск"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
             <ul className={styles.pickerList}>
-              {catalog.map((e) => (
+              {list.map((e) => (
                 <li key={e.id}>
-                  <button
-                    type="button"
-                    className={styles.pickerItem}
-                    onClick={() => {
-                      if (mode === 'replace' && sessionExerciseId) onReplace(sessionExerciseId, e)
-                      else onAdd(e)
-                    }}
-                  >
+                  <button type="button" className={styles.pickerItem} onClick={() => onPick(e)}>
                     {e.name}
                   </button>
                 </li>
@@ -509,148 +898,7 @@ function PickerOverlay({
   )
 }
 
-function formatLastSets(sets: PerformedSet[] | undefined): string {
-  if (!sets || sets.length === 0) return '—'
-  const parts = sets
-    .filter((s) => s.completedAt)
-    .map((s) => {
-      if (s.weightKg != null && s.reps != null) return `${s.weightKg}×${s.reps}`
-      if (s.reps != null) return `${s.reps} повт.`
-      return `${s.durationSec ?? 0} с`
-    })
-  return parts.length > 0 ? parts.join(', ') : '—'
-}
-
-// ---- Строка подхода ----
-
-function SetRow({
-  set,
-  suggested,
-  onDraft,
-  onComplete,
-  onRemove,
-  onToggleWarmup,
-  onRestChange,
-}: {
-  set: PerformedSet
-  suggested: { weightKg?: number; reps?: number }
-  onDraft: (patch: { weightKg?: number; reps?: number }) => void
-  onComplete: () => void
-  onRemove: () => void
-  onToggleWarmup: (warmup: boolean) => void
-  onRestChange: (sec: number) => void
-}) {
-  const [weightStr, setWeightStr] = useState(() =>
-    set.weightKg != null
-      ? String(set.weightKg)
-      : suggested.weightKg != null
-        ? String(suggested.weightKg)
-        : '',
-  )
-  const [repsStr, setRepsStr] = useState(() =>
-    set.reps != null ? String(set.reps) : suggested.reps != null ? String(suggested.reps) : '',
-  )
-
-  function changeWeight(v: string) {
-    setWeightStr(v)
-    onDraft({ weightKg: parseDecimalInput(v) ?? undefined })
-  }
-  function changeReps(v: string) {
-    setRepsStr(v)
-    onDraft({ reps: parseInt(v, 10) || undefined })
-  }
-  function stepWeight(delta: number) {
-    const base = parseDecimalInput(weightStr) ?? suggested.weightKg ?? 0
-    const next = Math.max(0, Math.round((base + delta) * 100) / 100)
-    setWeightStr(String(next))
-    onDraft({ weightKg: next })
-  }
-  function stepReps(delta: number) {
-    const base = parseInt(repsStr, 10) || suggested.reps || 0
-    const next = Math.max(0, base + delta)
-    setRepsStr(String(next))
-    onDraft({ reps: next })
-  }
-
-  const done = set.completedAt != null
-
-  return (
-    <div className={done ? `${styles.setRow} ${styles.setDone}` : styles.setRow}>
-      <span className={styles.setIndex}>{set.index + 1}</span>
-      <div className={styles.fieldGroup}>
-        <button type="button" className={styles.stepBtn} onClick={() => stepWeight(-2.5)}>
-          −
-        </button>
-        <input
-          className={styles.setInput}
-          inputMode="decimal"
-          value={weightStr}
-          onChange={(e) => changeWeight(e.target.value)}
-          placeholder="кг"
-        />
-        <button type="button" className={styles.stepBtn} onClick={() => stepWeight(2.5)}>
-          +
-        </button>
-      </div>
-      <div className={styles.fieldGroup}>
-        <button type="button" className={styles.stepBtn} onClick={() => stepReps(-1)}>
-          −
-        </button>
-        <input
-          className={styles.setInput}
-          inputMode="numeric"
-          value={repsStr}
-          onChange={(e) => changeReps(e.target.value)}
-          placeholder="повт."
-        />
-        <button type="button" className={styles.stepBtn} onClick={() => stepReps(1)}>
-          +
-        </button>
-      </div>
-      <button
-        type="button"
-        className={done ? `${styles.doneBtn} ${styles.doneBtnOn}` : styles.doneBtn}
-        onClick={onComplete}
-      >
-        ✓
-      </button>
-
-      <div className={styles.setMeta}>
-        <label className={styles.warmup}>
-          <input
-            type="checkbox"
-            checked={set.isWarmup ?? false}
-            onChange={(e) => onToggleWarmup(e.target.checked)}
-          />
-          размин.
-        </label>
-        {set.restSecActual != null && (
-          <label className={styles.restActual}>
-            отдых
-            <input
-              className={styles.restInput}
-              type="number"
-              inputMode="numeric"
-              value={set.restSecActual}
-              onChange={(e) => onRestChange(parseInt(e.target.value, 10) || 0)}
-            />
-            с
-          </label>
-        )}
-        <button
-          type="button"
-          className={styles.removeBtn}
-          onClick={onRemove}
-          aria-label="Удалить подход"
-        >
-          ✕
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// ---- Состояние В: итоги ----
+// ---- Итоги после сохранения новой тренировки ----
 
 function SummaryView({
   finished,
@@ -660,7 +908,7 @@ function SummaryView({
 }: {
   finished: WorkoutSession
   completedWorkouts: WorkoutSession[]
-  catalog: ReturnType<typeof combineExercises>
+  catalog: Catalog
   onDone: () => void
 }) {
   const stats = computeSessionStats(finished)
@@ -678,7 +926,7 @@ function SummaryView({
   const volumeDelta = prevStats ? stats.volume - prevStats.volume : null
 
   return (
-    <Page title="Итоги тренировки">
+    <Page title="Тренировка сохранена">
       <div className={styles.summary}>
         <div className={styles.statRow}>
           <span>Рабочих подходов</span>
@@ -706,6 +954,7 @@ function SummaryView({
           const prevBest = bestBefore[exerciseId]
           const isWeightRecord =
             best.maxWeightKg != null &&
+            best.maxWeightKg > 0 &&
             (prevBest?.maxWeightKg == null || best.maxWeightKg > prevBest.maxWeightKg)
           return (
             <li key={exerciseId} className={styles.recordItem}>
@@ -714,7 +963,7 @@ function SummaryView({
                 {best.maxWeightKg != null && `${best.maxWeightKg} кг`}
                 {best.maxWeightKg != null && ' · '}
                 {best.maxReps != null && `${best.maxReps} повт.`}
-                {best.maxE1RM != null && ` · 1ПМ ${Math.round(best.maxE1RM)}`}
+                {best.maxE1RM != null && best.maxE1RM > 0 && ` · 1ПМ ${Math.round(best.maxE1RM)}`}
                 {isWeightRecord && <span className={styles.recordBadge}>🏆 новый</span>}
               </span>
             </li>

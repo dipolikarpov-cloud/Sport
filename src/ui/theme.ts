@@ -1,27 +1,39 @@
-// Тема оформления: тёмная (по умолчанию), светлая или как в системе.
+// Тема оформления: светлая (по умолчанию), тёмная или как в системе.
 // Выбор хранится только на этом устройстве (localStorage), в синхронизацию не попадает.
 
-export type ThemeChoice = 'dark' | 'light' | 'system'
+export type ThemeChoice = 'light' | 'dark' | 'system'
 
-const KEY = 'sport-theme'
+// Новый ключ: старый 'sport-theme' записывался автоматически при каждом запуске
+// (там почти всегда 'dark'), поэтому явным выбором его считать нельзя.
+const KEY = 'sport-theme-v2'
+const LEGACY_KEY = 'sport-theme'
 
 export const THEME_LABELS: Record<ThemeChoice, string> = {
-  dark: 'Тёмная',
   light: 'Светлая',
+  dark: 'Тёмная',
   system: 'Как в системе',
+}
+
+function isChoice(value: string | null): value is ThemeChoice {
+  return value === 'light' || value === 'dark' || value === 'system'
 }
 
 export function getTheme(): ThemeChoice {
   try {
     const value = localStorage.getItem(KEY)
-    return value === 'light' || value === 'system' ? value : 'dark'
+    if (isChoice(value)) return value
+    // Из старого ключа переносим только «как в системе» — это точно выбирали руками.
+    if (localStorage.getItem(LEGACY_KEY) === 'system') return 'system'
+    return 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 
-export function applyTheme(choice: ThemeChoice): void {
+// Применить тему на странице; persist=true — пользователь выбрал её сам.
+export function applyTheme(choice: ThemeChoice, persist = true): void {
   document.documentElement.dataset.theme = choice
+  if (!persist) return
   try {
     localStorage.setItem(KEY, choice)
   } catch {

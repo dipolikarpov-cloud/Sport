@@ -18,9 +18,10 @@ export function buildSession(
   exerciseName: (id: string) => string,
   date = todayLocalDate(),
   startedAt = nowIso(),
+  isBodyweight: (id: string) => boolean = () => false,
 ): WorkoutSession {
   const exercises: SessionExercise[] = (day?.exercises ?? []).map((pe) =>
-    sessionExerciseFromPlan(pe, exerciseName),
+    sessionExerciseFromPlan(pe, exerciseName, isBodyweight(pe.exerciseId)),
   )
   return {
     id: newId(),
@@ -38,8 +39,19 @@ export function buildSession(
   }
 }
 
-function sessionExerciseFromPlan(pe: ProgramExercise, exerciseName: (id: string) => string): SessionExercise {
+// Отдых подставляется из программы, вес 0 — для упражнений с собственным весом.
+function sessionExerciseFromPlan(
+  pe: ProgramExercise,
+  exerciseName: (id: string) => string,
+  bodyweight = false,
+): SessionExercise {
   const warmups = pe.warmups ?? []
+  const base = (index: number, restSec: number): PerformedSet => ({
+    ...newPlannedSet(index),
+    restSecPlanned: restSec,
+    restSecActual: restSec > 0 ? restSec : undefined,
+    ...(bodyweight ? { weightKg: 0 } : {}),
+  })
   return {
     id: newId(),
     exerciseId: pe.exerciseId,
@@ -53,11 +65,8 @@ function sessionExerciseFromPlan(pe: ProgramExercise, exerciseName: (id: string)
       targetWeightKg: pe.targetWeightKg,
     },
     sets: [
-      ...warmups.map((w, i) => ({ ...newPlannedSet(i), isWarmup: true, restSecPlanned: w.restSec })),
-      ...Array.from({ length: pe.sets }, (_, i) => ({
-        ...newPlannedSet(warmups.length + i),
-        restSecPlanned: pe.restSec,
-      })),
+      ...warmups.map((w, i) => ({ ...base(i, w.restSec), isWarmup: true })),
+      ...Array.from({ length: pe.sets }, (_, i) => base(warmups.length + i, pe.restSec)),
     ],
   }
 }
@@ -87,13 +96,20 @@ export function addExerciseToSession(
   exerciseId: string,
   name: string,
   plan?: { sets: number; repsMin: number; repsMax: number; restSec: number; targetWeightKg?: number },
+  bodyweight = false,
 ): WorkoutSession {
+  const restSec = plan?.restSec ?? 120
   const ex: SessionExercise = {
     id: newId(),
     exerciseId,
     exerciseNameSnapshot: name,
-    plan: plan ?? { sets: 3, repsMin: 8, repsMax: 12, restSec: 90 },
-    sets: Array.from({ length: plan?.sets ?? 3 }, (_, i) => newPlannedSet(i)),
+    plan: plan ?? { sets: 3, repsMin: 0, repsMax: 0, restSec },
+    sets: Array.from({ length: plan?.sets ?? 3 }, (_, i) => ({
+      ...newPlannedSet(i),
+      restSecPlanned: restSec,
+      restSecActual: restSec,
+      ...(bodyweight ? { weightKg: 0 } : {}),
+    })),
   }
   return withExerciseIds({ ...session, exercises: [...session.exercises, ex] })
 }
@@ -154,11 +170,58 @@ export function completeSet(
   })
 }
 
+// Новый подход копирует вес и отдых предыдущего (повторения вписываются заново).
 export function addExtraSet(session: WorkoutSession, sessionExerciseId: string): WorkoutSession {
   return mapExercise(session, sessionExerciseId, (ex) => {
     const nextIndex = ex.sets.length
-    return { ...ex, sets: [...ex.sets, { id: newId(), index: nextIndex, isExtra: true, isWarmup: false }] }
+    const prev = ex.sets[ex.sets.length - 1]
+    const set: PerformedSet = { id: newId(), index: nextIndex, isExtra: true, isWarmup: false }
+    if (prev?.weightKg != null) set.weightKg = prev.weightKg
+    const rest = prev?.restSecActual ?? prev?.restSecPlanned ?? ex.plan?.restSec
+    if (rest != null) {
+      set.restSecActual = rest
+      set.restSecPlanned = rest
+    }
+    return { ...ex, sets: [...ex.sets, set] }
   })
+}
+
+export function removeSessionExercise(session: WorkoutSession, sessionExerciseId: string): WorkoutSession {
+  return withExerciseIds({
+    ...session,
+    exercises: session.exercises.filter((e) => e.id !== sessionExerciseId),
+  })
+}
+
+// ---- Есть ли что сохранять ----
+
+// Подход «заполнен», если вписаны повторения, ненулевой вес или время.
+// Вес 0 (свой вес) и подставленный отдых сами по себе записью не считаются.
+export function isSetFilled(s: PerformedSet): boolean {
+  return (s.reps ?? 0) > 0 || (s.weightKg ?? 0) > 0 || (s.durationSec ?? 0) > 0
+}
+
+export function exerciseHasData(ex: SessionExercise): boolean {
+  return ex.sets.some(isSetFilled)
+}
+
+export function sessionHasData(session: WorkoutSession): boolean {
+  return session.exercises.some(exerciseHasData)
+}
+
+// Перед сохранением: остаются только заполненные подходы и упражнения с ними;
+// подходы помечаются выполненными (completedAt) — по ним считается статистика.
+export function finalizeSession(session: WorkoutSession, finishedAt = nowIso()): WorkoutSession {
+  const exercises = session.exercises
+    .map((ex) => ({
+      ...ex,
+      skipped: false,
+      sets: ex.sets
+        .filter(isSetFilled)
+        .map((s, i) => ({ ...s, index: i, completedAt: s.completedAt ?? finishedAt })),
+    }))
+    .filter((ex) => ex.sets.length > 0)
+  return withExerciseIds({ ...session, exercises, finishedAt: session.finishedAt ?? finishedAt })
 }
 
 export function removeSet(session: WorkoutSession, sessionExerciseId: string, setId: string): WorkoutSession {
