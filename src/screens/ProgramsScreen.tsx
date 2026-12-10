@@ -13,6 +13,7 @@ import { cloneProgram, emptyProgram, formatPlan } from '../domain/programs'
 import type { BuiltinProgram, Program } from '../domain/types'
 import ProgramEditor from '../features/programs/ProgramEditor'
 import styles from './ProgramsScreen.module.css'
+import { daysRu } from '../domain/plural'
 
 type View = 'list' | 'program' | 'editor'
 
@@ -192,7 +193,7 @@ function ProgramCard({ program, active, onOpen, onEdit, onBasedOn, onActivate, o
         {active && <span className={styles.badge}>активна</span>}
       </button>
       <p className={styles.muted}>
-        {program.days.length} {program.days.length === 1 ? 'день' : 'дней'} ·{' '}
+        {daysRu(program.days.length)} ·{' '}
         {program.source === 'custom' ? 'своя' : 'готовая'}
       </p>
       <div className={styles.actions}>

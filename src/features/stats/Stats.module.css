@@ -246,3 +246,35 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Фазы питания */
+.phaseStrip {
+  display: flex;
+  height: 6px;
+  margin: 6px 2% 0; /* как поля графика: PAD 6 из 300 */
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.phaseStrip > span {
+  flex: 1;
+}
+
+.phaseRow {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.phaseRow:last-child {
+  border-bottom: none;
+}
+
+.calPhase {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 3px;
+  height: 4px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--card);
+}

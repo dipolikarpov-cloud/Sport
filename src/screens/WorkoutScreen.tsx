@@ -44,6 +44,7 @@ import type { PerformedSet, Program, SessionExercise, WorkoutSession } from '../
 import { useLongPress } from '../hooks/useLongPress'
 import { useWakeLock } from '../hooks/useWakeLock'
 import ExerciseEditor from '../features/exercises/ExerciseEditor'
+import { countRu } from '../domain/plural'
 import styles from './WorkoutScreen.module.css'
 
 // Редактор тренировки.
@@ -409,11 +410,7 @@ function workoutTitle(s: WorkoutSession): string {
 }
 
 function exercisesCount(n: number): string {
-  const mod10 = n % 10
-  const mod100 = n % 100
-  if (mod10 === 1 && mod100 !== 11) return `${n} упражнение`
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} упражнения`
-  return `${n} упражнений`
+  return countRu(n, 'упражнение', 'упражнения', 'упражнений')
 }
 
 // ---- Редактор тренировки: список упражнений → упражнение с подходами ----

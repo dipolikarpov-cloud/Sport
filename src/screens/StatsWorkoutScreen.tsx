@@ -26,6 +26,9 @@ import {
 } from '../domain/stats'
 import { formatDateRu, todayLocalDate } from '../domain/date'
 import { formatDurationSec } from '../domain/workouts'
+import { PHASE_COLORS, PHASE_LABELS } from '../domain/phases'
+import { PhaseLegend, PhasesCard } from '../features/stats/Phases'
+import { usePhases } from '../features/stats/usePhases'
 import type { PerformedSet, WorkoutSession } from '../domain/types'
 
 function setLabel(s: PerformedSet): string {
@@ -48,6 +51,7 @@ export default function StatsWorkoutScreen() {
   const navigate = useNavigate()
 
   const range = periodRange(period, today)
+  const rangeFrom = range.from
   const sessions = useLiveQuery(() => workoutsInRange(range), [range.from, range.to])
   const monthRange = monthBounds(month)
   const monthSessions = useLiveQuery(
@@ -81,8 +85,8 @@ export default function StatsWorkoutScreen() {
 
   const points = useMemo(() => {
     const all = exerciseHistory(history ?? [], exerciseId)
-    return range.from ? all.filter((p) => p.date >= (range.from as string)) : all
-  }, [history, exerciseId, range.from])
+    return rangeFrom ? all.filter((p) => p.date >= rangeFrom) : all
+  }, [history, exerciseId, rangeFrom])
   const records = exerciseRecords(points)
 
   const counts = workoutCountByDate(monthSessions ?? [])
@@ -90,6 +94,16 @@ export default function StatsWorkoutScreen() {
   const leading = (new Date(`${firstDay}T12:00:00`).getDay() + 6) % 7 // понедельник первым
   const daysInMonth = eachDate(monthRange.from, monthRange.to)
   const dayCells: (string | null)[] = [...Array(leading).fill(null), ...daysInMonth]
+  const firstSessionDate = useMemo(
+    () => list.reduce((m, x) => (x.date < m ? x.date : m), today),
+    [list, today],
+  )
+  const { byDate: monthPhases, segments } = usePhases(
+    monthRange.from,
+    monthRange.to,
+    rangeFrom ?? firstSessionDate,
+    today,
+  )
 
   // Выбран день в календаре — список ниже показывает только его.
   const shownList = selectedDay ? (monthSessions ?? []).filter((s) => s.date === selectedDay) : list
@@ -157,22 +171,40 @@ export default function StatsWorkoutScreen() {
                   d === selectedDay ? styles.calSel : '',
                 ].join(' ')}
                 onClick={() => setSelectedDay(d === selectedDay ? null : d)}
-                aria-label={`${formatDateRu(d)}${counts.get(d) ? ', тренировка' : ''}`}
+                aria-label={`${formatDateRu(d)}${counts.get(d) ? ', тренировка' : ''}${
+                  monthPhases.get(d) ? `, ${PHASE_LABELS[monthPhases.get(d)!]}` : ''
+                }`}
               >
                 {Number(d.slice(8))}
+                {monthPhases.get(d) && d <= today && (
+                  <span
+                    className={styles.calPhase}
+                    style={{ background: PHASE_COLORS[monthPhases.get(d)!] }}
+                  />
+                )}
               </button>
             ),
           )}
         </div>
+        {[...monthPhases.values()].some(Boolean) && (
+          <div style={{ marginTop: 10 }}>
+            <PhaseLegend />
+          </div>
+        )}
         {selectedDay && (
           <div className={styles.muted} style={{ marginTop: 10 }}>
-            Выбран день: {formatDateRu(selectedDay)}.{' '}
+            Выбран день: {formatDateRu(selectedDay)}.
+            {monthPhases.get(selectedDay)
+              ? ` Фаза: ${PHASE_LABELS[monthPhases.get(selectedDay)!].toLowerCase()}.`
+              : ''}{' '}
             <button type="button" className={styles.linkBtn} onClick={() => setSelectedDay(null)}>
               Показать весь период
             </button>
           </div>
         )}
       </Card>
+
+      <PhasesCard segments={segments} />
 
       <Card title="Упражнение">
         {catalog.length === 0 ? (

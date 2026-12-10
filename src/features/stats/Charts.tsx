@@ -1,4 +1,5 @@
 // Лёгкие графики на SVG, без внешних библиотек. Подписи осей — HTML, поэтому не растягиваются.
+import type { ReactNode } from 'react'
 import styles from './Charts.module.css'
 
 const W = 300
@@ -10,9 +11,10 @@ interface LineChartProps {
   refValue?: number
   ariaLabel: string
   yFormat?: (v: number) => string
+  below?: ReactNode // полоса под графиком (например, фазы питания)
 }
 
-export function LineChart({ values, refValue, ariaLabel, yFormat }: LineChartProps) {
+export function LineChart({ values, refValue, ariaLabel, yFormat, below }: LineChartProps) {
   const nums = values.filter((v): v is number => v != null)
   if (nums.length === 0) return <div className={styles.noData}>Нет данных за период</div>
   const all = refValue != null ? [...nums, refValue] : nums
@@ -54,6 +56,7 @@ export function LineChart({ values, refValue, ariaLabel, yFormat }: LineChartPro
           ) : null,
         )}
       </svg>
+      {below}
       <div className={styles.scale}>
         <span>{yFormat ? yFormat(hi) : Math.round(hi)}</span>
         <span>{yFormat ? yFormat(lo) : Math.round(lo)}</span>
@@ -68,10 +71,11 @@ interface BarChartProps {
   refValue?: number
   ariaLabel: string
   onPick?: (index: number) => void
+  below?: ReactNode
 }
 
 // Столбики по дням. Пустой день — без столбика. onPick — тап по столбику (или по колонке).
-export function BarChart({ values, hasData, refValue, ariaLabel, onPick }: BarChartProps) {
+export function BarChart({ values, hasData, refValue, ariaLabel, onPick, below }: BarChartProps) {
   const max = Math.max(refValue ?? 0, ...values, 1)
   const n = values.length
   const colW = (W - 2 * PAD) / Math.max(n, 1)
@@ -116,6 +120,7 @@ export function BarChart({ values, hasData, refValue, ariaLabel, onPick }: BarCh
           )
         })}
       </svg>
+      {below}
       <div className={styles.scale}>
         <span>{Math.round(max)}</span>
         <span>0</span>
