@@ -13,6 +13,9 @@ import WorkoutScreen from './screens/WorkoutScreen'
 import ProgramsScreen from './screens/ProgramsScreen'
 import NutritionScreen from './screens/NutritionScreen'
 import ProfileScreen from './screens/ProfileScreen'
+import StatsWorkoutScreen from './screens/StatsWorkoutScreen'
+import StatsNutritionScreen from './screens/StatsNutritionScreen'
+import StatsBodyScreen from './screens/StatsBodyScreen'
 import styles from './App.module.css'
 
 function BodyIcon() {
@@ -124,7 +127,9 @@ function TabBar() {
         <NavLink
           key={tab.to}
           to={tab.to}
-          className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab)}
+          className={({ isActive }) =>
+            isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab
+          }
         >
           <span className={styles.tabIcon}>{tab.icon}</span>
           <span className={styles.tabLabel}>{tab.label}</span>
@@ -146,6 +151,9 @@ function AppShell() {
             <Route path="/programs" element={<ProgramsScreen />} />
             <Route path="/nutrition" element={<NutritionScreen />} />
             <Route path="/profile" element={<ProfileScreen />} />
+            <Route path="/stats/workout" element={<StatsWorkoutScreen />} />
+            <Route path="/stats/nutrition" element={<StatsNutritionScreen />} />
+            <Route path="/stats/body" element={<StatsBodyScreen />} />
             <Route path="*" element={<Navigate to="/body" replace />} />
           </Routes>
         </div>
@@ -168,7 +176,11 @@ function WorkoutBanner() {
   const latest = latestRest(active)
   const rest = latest ? restRemainingSec(latest.completedAt, latest.restSec, now) : null
   const restText =
-    rest === null ? null : rest >= 0 ? `отдых ${formatRestSec(rest)}` : `отдых +${formatRestSec(-rest)}`
+    rest === null
+      ? null
+      : rest >= 0
+        ? `отдых ${formatRestSec(rest)}`
+        : `отдых +${formatRestSec(-rest)}`
 
   return (
     <button type="button" className={styles.banner} onClick={() => navigate('/workout')}>

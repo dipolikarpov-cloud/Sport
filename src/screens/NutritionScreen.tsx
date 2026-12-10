@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Page from '../components/Page'
+import { StatsLink } from '../features/stats/StatsCommon'
 import EmptyState from '../components/EmptyState'
 import Button from '../ui/Button'
 import Sheet from '../features/nutrition/Sheet'
@@ -18,7 +20,12 @@ import styles from './NutritionScreen.module.css'
 type SheetState = { kind: 'settings' } | { kind: 'entry'; meal: Meal; entry?: FoodEntry } | null
 
 export default function NutritionScreen() {
-  const [date, setDate] = useState(todayLocalDate())
+  // Ссылка из статистики: /nutrition?date=YYYY-MM-DD открывает этот день.
+  const [params] = useSearchParams()
+  const [date, setDate] = useState(() => {
+    const fromUrl = params.get('date')
+    return fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayLocalDate()
+  })
   const [sheet, setSheet] = useState<SheetState>(null)
   const [copyFrom, setCopyFrom] = useState<{ meal: Meal; from: string } | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -38,7 +45,10 @@ export default function NutritionScreen() {
 
   async function repeatYesterday() {
     const yesterday = addDays(date, -1)
-    if ((entries ?? []).length > 0 && !window.confirm('На этот день уже есть записи. Добавить записи вчерашнего дня?')) {
+    if (
+      (entries ?? []).length > 0 &&
+      !window.confirm('На этот день уже есть записи. Добавить записи вчерашнего дня?')
+    ) {
       return
     }
     const n = await copyDay(yesterday, date)
@@ -58,9 +68,14 @@ export default function NutritionScreen() {
   }
 
   return (
-    <Page title="Питание">
+    <Page title="Питание" action={<StatsLink to="/stats/nutrition" />}>
       <div className={styles.dayNav}>
-        <button type="button" className={styles.navBtn} onClick={() => setDate(addDays(date, -1))} aria-label="Предыдущий день">
+        <button
+          type="button"
+          className={styles.navBtn}
+          onClick={() => setDate(addDays(date, -1))}
+          aria-label="Предыдущий день"
+        >
           ‹
         </button>
         <label className={styles.dateLabel}>
@@ -73,7 +88,12 @@ export default function NutritionScreen() {
             onChange={(e) => e.target.value && setDate(e.target.value)}
           />
         </label>
-        <button type="button" className={styles.navBtn} onClick={() => setDate(addDays(date, 1))} aria-label="Следующий день">
+        <button
+          type="button"
+          className={styles.navBtn}
+          onClick={() => setDate(addDays(date, 1))}
+          aria-label="Следующий день"
+        >
           ›
         </button>
       </div>
@@ -84,30 +104,54 @@ export default function NutritionScreen() {
       )}
 
       {goals !== undefined && !goalToday && (
-        <EmptyState title="Настройте питание" description="Укажите режим и уровень активности — посчитаем норму ккал и БЖУ.">
+        <EmptyState
+          title="Настройте питание"
+          description="Укажите режим и уровень активности — посчитаем норму ккал и БЖУ."
+        >
           <Button onClick={() => setSheet({ kind: 'settings' })}>Настроить</Button>
         </EmptyState>
       )}
 
       {weightChanged && (
-        <button type="button" className={styles.banner} onClick={() => setSheet({ kind: 'settings' })}>
+        <button
+          type="button"
+          className={styles.banner}
+          onClick={() => setSheet({ kind: 'settings' })}
+        >
           Вес изменился, пересчитать норму?
         </button>
       )}
 
       {goalOfDay ? (
-        <button type="button" className={styles.goalLine} onClick={() => setSheet({ kind: 'settings' })}>
+        <button
+          type="button"
+          className={styles.goalLine}
+          onClick={() => setSheet({ kind: 'settings' })}
+        >
           {MODE_LABELS[goalOfDay.mode]} · {goalOfDay.targetKcal} ккал
         </button>
       ) : (
-        goals !== undefined && goalToday && <p className={styles.goalLine}>Норма на этот день не задана</p>
+        goals !== undefined &&
+        goalToday && <p className={styles.goalLine}>Норма на этот день не задана</p>
       )}
 
       {goalOfDay && (
         <section className={styles.summary} aria-label="Сводка дня">
-          <Bar label="Всего" value={totals.kcal} target={goalOfDay.targetKcal} kind="kcal" unit="ккал" />
+          <Bar
+            label="Всего"
+            value={totals.kcal}
+            target={goalOfDay.targetKcal}
+            kind="kcal"
+            unit="ккал"
+          />
           <div className={styles.macros}>
-            <Bar label="Б" value={totals.proteinG} target={goalOfDay.proteinG} kind="macro" unit="г" />
+            <Bar
+              label="Б"
+              value={totals.proteinG}
+              target={goalOfDay.proteinG}
+              kind="macro"
+              unit="г"
+            />
             <Bar label="Ж" value={totals.fatG} target={goalOfDay.fatG} kind="macro" unit="г" />
             <Bar label="У" value={totals.carbsG} target={goalOfDay.carbsG} kind="macro" unit="г" />
           </div>
@@ -130,7 +174,12 @@ export default function NutritionScreen() {
                 <h2 className={styles.mealTitle}>{MEAL_LABELS[meal]}</h2>
                 <span className={styles.mealKcal}>{mealKcal} ккал</span>
               </div>
-              <button type="button" className={styles.addBtn} onClick={() => setSheet({ kind: 'entry', meal })} aria-label={`Добавить в ${MEAL_LABELS[meal]}`}>
+              <button
+                type="button"
+                className={styles.addBtn}
+                onClick={() => setSheet({ kind: 'entry', meal })}
+                aria-label={`Добавить в ${MEAL_LABELS[meal]}`}
+              >
                 +
               </button>
             </header>
@@ -138,7 +187,11 @@ export default function NutritionScreen() {
               <ul className={styles.entries}>
                 {list.map((e) => (
                   <li key={e.id} className={styles.entry}>
-                    <button type="button" className={styles.entryMain} onClick={() => setSheet({ kind: 'entry', meal, entry: e })}>
+                    <button
+                      type="button"
+                      className={styles.entryMain}
+                      onClick={() => setSheet({ kind: 'entry', meal, entry: e })}
+                    >
                       <span>
                         {e.name}
                         {e.grams ? <span className={styles.muted}> · {e.grams} г</span> : null}
@@ -147,7 +200,12 @@ export default function NutritionScreen() {
                         {e.kcal} ккал · Б {e.proteinG} · Ж {e.fatG} · У {e.carbsG}
                       </span>
                     </button>
-                    <button type="button" className={styles.delBtn} onClick={() => removeEntry(e)} aria-label="Удалить запись">
+                    <button
+                      type="button"
+                      className={styles.delBtn}
+                      onClick={() => removeEntry(e)}
+                      aria-label="Удалить запись"
+                    >
                       ×
                     </button>
                   </li>
@@ -169,7 +227,11 @@ export default function NutritionScreen() {
                 <Button onClick={confirmCopyMeal}>Копировать</Button>
               </div>
             ) : (
-              <button type="button" className={styles.linkBtn} onClick={() => setCopyFrom({ meal, from: addDays(date, -1) })}>
+              <button
+                type="button"
+                className={styles.linkBtn}
+                onClick={() => setCopyFrom({ meal, from: addDays(date, -1) })}
+              >
                 Скопировать из другого дня
               </button>
             )}

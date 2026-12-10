@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import Page from '../components/Page'
+import { StatsLink } from '../features/stats/StatsCommon'
 import EmptyState from '../components/EmptyState'
 import Button from '../ui/Button'
 import { builtinExercises } from '../content'
@@ -205,7 +206,7 @@ function IdleView({
   const recent = completedWorkouts.slice(0, 3)
 
   return (
-    <Page title="Тренировка">
+    <Page title="Тренировка" action={<StatsLink to="/stats/workout" />}>
       {activeProgram ? (
         <section className={styles.card}>
           <h2 className={styles.programName}>{activeProgram.name}</h2>
@@ -232,7 +233,8 @@ function IdleView({
                         <li key={ex.id} className={styles.exerciseLine}>
                           <span>{nameFor(ex.exerciseId)}</span>
                           <span className={styles.planLine}>
-                            {ex.sets} × {ex.repsMin === ex.repsMax ? ex.repsMin : `${ex.repsMin}–${ex.repsMax}`}
+                            {ex.sets} ×{' '}
+                            {ex.repsMin === ex.repsMax ? ex.repsMin : `${ex.repsMin}–${ex.repsMax}`}
                           </span>
                         </li>
                       ))}
@@ -247,7 +249,10 @@ function IdleView({
           })}
         </section>
       ) : (
-        <EmptyState title="Нет активной программы" description="Выберите программу на вкладке «Программы» или начните свободную тренировку." />
+        <EmptyState
+          title="Нет активной программы"
+          description="Выберите программу на вкладке «Программы» или начните свободную тренировку."
+        />
       )}
 
       <Button full variant="secondary" onClick={onStartFree}>
@@ -261,7 +266,9 @@ function IdleView({
             {recent.map((w) => (
               <li key={w.id} className={styles.recentItem}>
                 <span>{formatDateRu(w.date)}</span>
-                <span className={styles.recentName}>{w.programNameSnapshot ?? w.dayNameSnapshot ?? 'Тренировка'}</span>
+                <span className={styles.recentName}>
+                  {w.programNameSnapshot ?? w.dayNameSnapshot ?? 'Тренировка'}
+                </span>
               </li>
             ))}
           </ul>
@@ -293,7 +300,9 @@ function ActiveView({
   onFinish: () => void
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(session.exercises[0]?.id ?? null)
-  const [picker, setPicker] = useState<null | { mode: 'add' } | { mode: 'replace'; sessionExerciseId: string }>(null)
+  const [picker, setPicker] = useState<
+    null | { mode: 'add' } | { mode: 'replace'; sessionExerciseId: string }
+  >(null)
 
   // Последняя завершённая тренировка по каждому упражнению.
   const lastByExercise: Record<string, WorkoutSession> = {}
@@ -322,8 +331,12 @@ function ActiveView({
       </div>
 
       {restRemaining !== null && (
-        <div className={restRemaining >= 0 ? styles.restBar : `${styles.restBar} ${styles.restOver}`}>
-          {restRemaining >= 0 ? `Отдых ${formatRestSec(restRemaining)}` : `Перебор +${formatRestSec(-restRemaining)}`}
+        <div
+          className={restRemaining >= 0 ? styles.restBar : `${styles.restBar} ${styles.restOver}`}
+        >
+          {restRemaining >= 0
+            ? `Отдых ${formatRestSec(restRemaining)}`
+            : `Перебор +${formatRestSec(-restRemaining)}`}
         </div>
       )}
 
@@ -336,7 +349,10 @@ function ActiveView({
           const lastSets = lastEx ? performedSetsInOrder(lastEx) : undefined
 
           return (
-            <section key={ex.id} className={ex.skipped ? `${styles.exercise} ${styles.skipped}` : styles.exercise}>
+            <section
+              key={ex.id}
+              className={ex.skipped ? `${styles.exercise} ${styles.skipped}` : styles.exercise}
+            >
               <button
                 type="button"
                 className={styles.exHeader}
@@ -353,7 +369,9 @@ function ActiveView({
                   {ex.plan && (
                     <p className={styles.planLine}>
                       {ex.plan.sets} ×{' '}
-                      {ex.plan.repsMin === ex.plan.repsMax ? ex.plan.repsMin : `${ex.plan.repsMin}–${ex.plan.repsMax}`}
+                      {ex.plan.repsMin === ex.plan.repsMax
+                        ? ex.plan.repsMin
+                        : `${ex.plan.repsMin}–${ex.plan.repsMax}`}
                       {ex.plan.restSec > 0 ? ` · отдых ${formatRestSec(ex.plan.restSec)}` : ''}
                       {ex.plan.targetWeightKg != null ? ` · цель ${ex.plan.targetWeightKg} кг` : ''}
                     </p>
@@ -372,13 +390,20 @@ function ActiveView({
                       onDraft={(patch) => mutate((cur) => updateSet(cur, ex.id, s.id, patch))}
                       onComplete={() => mutate((cur) => completeSet(cur, ex.id, s.id))}
                       onRemove={() => mutate((cur) => removeSet(cur, ex.id, s.id))}
-                      onToggleWarmup={(w) => mutate((cur) => updateSet(cur, ex.id, s.id, { isWarmup: w }))}
-                      onRestChange={(sec) => mutate((cur) => updateSet(cur, ex.id, s.id, { restSecActual: sec }))}
+                      onToggleWarmup={(w) =>
+                        mutate((cur) => updateSet(cur, ex.id, s.id, { isWarmup: w }))
+                      }
+                      onRestChange={(sec) =>
+                        mutate((cur) => updateSet(cur, ex.id, s.id, { restSecActual: sec }))
+                      }
                     />
                   ))}
 
                   <div className={styles.exActions}>
-                    <Button variant="secondary" onClick={() => mutate((cur) => addExtraSet(cur, ex.id))}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => mutate((cur) => addExtraSet(cur, ex.id))}
+                    >
                       + Подход
                     </Button>
                     <Button
@@ -387,7 +412,10 @@ function ActiveView({
                     >
                       {ex.skipped ? 'Вернуть' : 'Пропустить'}
                     </Button>
-                    <Button variant="secondary" onClick={() => setPicker({ mode: 'replace', sessionExerciseId: ex.id })}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setPicker({ mode: 'replace', sessionExerciseId: ex.id })}
+                    >
                       Заменить
                     </Button>
                   </div>
@@ -456,7 +484,9 @@ function PickerOverlay({
           />
         ) : (
           <>
-            <h3 className={styles.pickerTitle}>{mode === 'replace' ? 'Заменить упражнение' : 'Добавить упражнение'}</h3>
+            <h3 className={styles.pickerTitle}>
+              {mode === 'replace' ? 'Заменить упражнение' : 'Добавить упражнение'}
+            </h3>
             <ul className={styles.pickerList}>
               {catalog.map((e) => (
                 <li key={e.id}>
@@ -518,7 +548,11 @@ function SetRow({
   onRestChange: (sec: number) => void
 }) {
   const [weightStr, setWeightStr] = useState(() =>
-    set.weightKg != null ? String(set.weightKg) : suggested.weightKg != null ? String(suggested.weightKg) : '',
+    set.weightKg != null
+      ? String(set.weightKg)
+      : suggested.weightKg != null
+        ? String(suggested.weightKg)
+        : '',
   )
   const [repsStr, setRepsStr] = useState(() =>
     set.reps != null ? String(set.reps) : suggested.reps != null ? String(suggested.reps) : '',
@@ -580,13 +614,21 @@ function SetRow({
           +
         </button>
       </div>
-      <button type="button" className={done ? `${styles.doneBtn} ${styles.doneBtnOn}` : styles.doneBtn} onClick={onComplete}>
+      <button
+        type="button"
+        className={done ? `${styles.doneBtn} ${styles.doneBtnOn}` : styles.doneBtn}
+        onClick={onComplete}
+      >
         ✓
       </button>
 
       <div className={styles.setMeta}>
         <label className={styles.warmup}>
-          <input type="checkbox" checked={set.isWarmup ?? false} onChange={(e) => onToggleWarmup(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={set.isWarmup ?? false}
+            onChange={(e) => onToggleWarmup(e.target.checked)}
+          />
           размин.
         </label>
         {set.restSecActual != null && (
@@ -602,7 +644,12 @@ function SetRow({
             с
           </label>
         )}
-        <button type="button" className={styles.removeBtn} onClick={onRemove} aria-label="Удалить подход">
+        <button
+          type="button"
+          className={styles.removeBtn}
+          onClick={onRemove}
+          aria-label="Удалить подход"
+        >
           ✕
         </button>
       </div>
@@ -668,7 +715,9 @@ function SummaryView({
         {Object.entries(stats.byExercise).map(([exerciseId, best]) => {
           const name = exerciseName(catalog, exerciseId)
           const prevBest = bestBefore[exerciseId]
-          const isWeightRecord = best.maxWeightKg != null && (prevBest?.maxWeightKg == null || best.maxWeightKg > prevBest.maxWeightKg)
+          const isWeightRecord =
+            best.maxWeightKg != null &&
+            (prevBest?.maxWeightKg == null || best.maxWeightKg > prevBest.maxWeightKg)
           return (
             <li key={exerciseId} className={styles.recordItem}>
               <span className={styles.recordName}>{name}</span>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Page from '../components/Page'
+import { StatsLink } from '../features/stats/StatsCommon'
 import EmptyState from '../components/EmptyState'
 import Button from '../ui/Button'
 import { builtinExercises, muscleGroups } from '../content'
@@ -89,7 +90,7 @@ export default function BodyScreen() {
   }
 
   return (
-    <Page title="Тело">
+    <Page title="Тело" action={<StatsLink to="/stats/body" />}>
       <Button full onClick={startCreate}>
         + Своё упражнение
       </Button>
@@ -105,9 +106,7 @@ export default function BodyScreen() {
               }}
             >
               <span>{g.name}</span>
-              <span className={styles.count}>
-                {exercisesForGroup(catalog, g.id).length}
-              </span>
+              <span className={styles.count}>{exercisesForGroup(catalog, g.id).length}</span>
             </button>
           </li>
         ))}
