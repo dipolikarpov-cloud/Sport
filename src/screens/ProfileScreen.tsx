@@ -9,7 +9,7 @@ import {
 } from '../db/repos/bodyMeasurementsRepo'
 import { exportAll, importAll } from '../db/importExport'
 import { parseBackup, serializeBackup } from '../domain/backup'
-import { ageOn, todayLocalDate } from '../domain/date'
+import { ageOn, formatDateRu, todayLocalDate } from '../domain/date'
 import { parseDecimalInput } from '../domain/parse'
 import { LEVEL_LABELS, SEX_LABELS } from '../domain/labels'
 import type { Level, Sex } from '../domain/types'
@@ -144,7 +144,7 @@ export default function ProfileScreen() {
           {SEX_LABELS[profile.sex]} · {age} лет · {LEVEL_LABELS[profile.level]}
         </p>
         <p className={styles.bigValue}>{currentWeight != null ? `${currentWeight} кг` : 'вес не указан'}</p>
-        <p className={styles.muted}>Рост {profile.heightCm} см · Дата рождения {profile.birthDate}</p>
+        <p className={styles.muted}>Рост {profile.heightCm} см · Дата рождения {formatDateRu(profile.birthDate)}</p>
         <Button variant="secondary" full onClick={startEdit}>
           Редактировать данные
         </Button>
@@ -245,7 +245,7 @@ export default function ProfileScreen() {
         <ul className={styles.list}>
           {(measurements ?? []).map((m) => (
             <li key={m.id} className={styles.listItem}>
-              <span>{m.date}</span>
+              <span>{formatDateRu(m.date)}</span>
               <span className={styles.listWeight}>{m.weightKg != null ? `${m.weightKg} кг` : '—'}</span>
               <button
                 type="button"

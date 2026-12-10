@@ -18,6 +18,12 @@ describe('pickNewer', () => {
     const b = rec('x', '2026-01-01T00:00:00Z', 'b')
     expect(pickNewer(a, b)).toBe(b)
   })
+
+  it('сравнивает реальный момент времени, а не строку (часовые пояса)', () => {
+    const moscow = rec('x', '2026-12-10T11:05:00.000+03:00') // 08:05 UTC
+    const london = rec('x', '2026-12-10T11:05:00.000+00:00') // 11:05 UTC
+    expect(pickNewer(moscow, london)).toBe(london)
+  })
 })
 
 describe('mergeRecords', () => {

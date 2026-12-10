@@ -1,6 +1,9 @@
 import { z } from 'zod'
 
-const iso = z.string().min(1)
+// ISO 8601 с часовым поясом (Z или ±hh:mm), миллисекунды необязательны.
+const iso = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/)
 const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 
 const base = {
@@ -48,17 +51,22 @@ export const exerciseSchema = z.object({
   archived: z.boolean().optional(),
 })
 
-export const programExerciseSchema = z.object({
-  id: z.string().min(1),
-  exerciseId: z.string().min(1),
-  sets: z.number().int().nonnegative(),
-  repsMin: z.number().int().nonnegative(),
-  repsMax: z.number().int().nonnegative(),
-  restSec: z.number().int().nonnegative(),
-  targetWeightKg: z.number().positive().optional(),
-  durationSec: z.number().int().nonnegative().optional(),
-  note: z.string().optional(),
-})
+export const programExerciseSchema = z
+  .object({
+    id: z.string().min(1),
+    exerciseId: z.string().min(1),
+    sets: z.number().int().nonnegative(),
+    repsMin: z.number().int().nonnegative(),
+    repsMax: z.number().int().nonnegative(),
+    restSec: z.number().int().nonnegative(),
+    targetWeightKg: z.number().positive().optional(),
+    durationSec: z.number().int().nonnegative().optional(),
+    note: z.string().optional(),
+  })
+  .refine((e) => e.repsMin <= e.repsMax, {
+    message: 'repsMin должен быть ≤ repsMax',
+    path: ['repsMax'],
+  })
 
 export const programDaySchema = z.object({
   id: z.string().min(1),

@@ -14,6 +14,12 @@ export function parseLocalDate(s: string): Date {
   return new Date(y, (m ?? 1) - 1, d ?? 1)
 }
 
+// "YYYY-MM-DD" → "ДД.ММ.ГГГГ" для показа в интерфейсе (хранение не меняется).
+export function formatDateRu(dateStr: string): string {
+  const [y, m, d] = dateStr.split('-')
+  return `${d}.${m}.${y}`
+}
+
 // Полных лет на дату atDate (по умолчанию — сегодня, по локальному времени).
 export function ageOn(birthDate: string, atDate?: string): number {
   const birth = parseLocalDate(birthDate)

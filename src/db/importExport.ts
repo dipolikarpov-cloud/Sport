@@ -15,6 +15,8 @@ export async function importAll(backup: BackupData): Promise<void> {
     if (backup.profile) {
       const local = await db.profile.toCollection().first()
       const merged = local ? pickNewer(local, backup.profile) : backup.profile
+      // Профиль — ровно одна запись: убираем всё и кладём победителя.
+      await db.profile.clear()
       await db.profile.put(merged)
     }
     const localMeasurements = await db.bodyMeasurements.toArray()

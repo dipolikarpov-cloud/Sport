@@ -1,9 +1,13 @@
 import type { BaseRecord } from './types'
 
-// Правила слияния 05, п. 5.3: по id; побеждает большее updatedAt;
-// при равенстве — лексикографически больший deviceId (детерминированно).
+// Правила слияния 05, п. 5.3: по id; побеждает реально более позднее updatedAt
+// (Date.parse — учитывает часовые пояса, а не сравнивает строки);
+// при равенстве момента времени — лексикографически больший deviceId (детерминированно).
 export function pickNewer<T extends BaseRecord>(a: T, b: T): T {
-  if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt ? a : b
+  const ta = Date.parse(a.updatedAt)
+  const tb = Date.parse(b.updatedAt)
+  if (ta > tb) return a
+  if (tb > ta) return b
   return a.deviceId > b.deviceId ? a : b
 }
 

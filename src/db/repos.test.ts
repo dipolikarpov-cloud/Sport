@@ -9,6 +9,7 @@ import {
 } from './repos/bodyMeasurementsRepo'
 import { exportAll, importAll } from './importExport'
 import { BODY_MEASUREMENTS_PATH, PROFILE_PATH } from './layout'
+import type { Profile } from '../domain/types'
 
 beforeEach(async () => {
   await db.delete()
@@ -87,5 +88,36 @@ describe('importExport', () => {
     await importAll(backup)
     expect(await getProfile()).toBeTruthy()
     expect(await listMeasurements()).toHaveLength(1)
+  })
+
+  it('профиль — одна запись: при разных id остаётся победитель по pickNewer', async () => {
+    await upsertProfile({
+      name: 'Локальный',
+      sex: 'male',
+      birthDate: '1990-01-01',
+      heightCm: 180,
+      level: 'beginner',
+    })
+    const backupProfile: Profile = {
+      id: 'backup-id',
+      createdAt: '2026-01-01T00:00:00+03:00',
+      updatedAt: '2099-01-01T00:00:00+03:00',
+      deviceId: 'd',
+      name: 'Из бэкапа',
+      sex: 'male',
+      birthDate: '1991-02-02',
+      heightCm: 185,
+      level: 'advanced',
+    }
+    await importAll({
+      schemaVersion: 1,
+      exportedAt: '2026-01-01T00:00:00+03:00',
+      profile: backupProfile,
+      bodyMeasurements: [],
+    })
+    const all = await db.profile.toArray()
+    expect(all).toHaveLength(1)
+    expect(all[0].id).toBe('backup-id')
+    expect(all[0].name).toBe('Из бэкапа')
   })
 })

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { ageOn, isReasonableBirthDate, toLocalDateString } from './date'
+import { ageOn, formatDateRu, isReasonableBirthDate, toLocalDateString } from './date'
+
+describe('formatDateRu', () => {
+  it('преобразует YYYY-MM-DD в ДД.ММ.ГГГГ', () => {
+    expect(formatDateRu('1990-06-15')).toBe('15.06.1990')
+    expect(formatDateRu('2026-01-02')).toBe('02.01.2026')
+  })
+})
 
 describe('toLocalDateString', () => {
   it('формирует локальную дату из компонентов', () => {
