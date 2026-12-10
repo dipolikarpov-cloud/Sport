@@ -1,5 +1,5 @@
 .card {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 16px;
@@ -154,7 +154,7 @@
 .exercise {
   border: 1px solid var(--border);
   border-radius: 20px;
-  background: var(--surface);
+  background: var(--card);
   overflow: hidden;
 }
 
@@ -381,7 +381,7 @@
 
 /* Итоги */
 .summary {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 16px;

@@ -1,5 +1,5 @@
 .card {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 16px;
@@ -35,6 +35,32 @@
   margin: 0 0 12px;
   font-size: 16px;
   font-weight: 700;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.segment {
+  flex: 1 1 0;
+  min-height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.segmentOn {
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .row {

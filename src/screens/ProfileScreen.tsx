@@ -12,6 +12,7 @@ import { parseBackup, serializeBackup } from '../domain/backup'
 import { ageOn, formatDateRu, todayLocalDate } from '../domain/date'
 import { parseDecimalInput } from '../domain/parse'
 import { LEVEL_LABELS, SEX_LABELS } from '../domain/labels'
+import { THEME_LABELS, applyTheme, getTheme, type ThemeChoice } from '../ui/theme'
 import type { Level, Sex } from '../domain/types'
 import Page from '../components/Page'
 import Button from '../ui/Button'
@@ -31,6 +32,11 @@ export default function ProfileScreen() {
   const profile = useLiveQuery(() => db.profile.toCollection().first(), [])
   const measurements = useLiveQuery(() => listMeasurements(), [])
 
+  const [theme, setTheme] = useState<ThemeChoice>(getTheme)
+  const changeTheme = (choice: ThemeChoice) => {
+    applyTheme(choice)
+    setTheme(choice)
+  }
   const [editing, setEditing] = useState(false)
   const [editForm, setEditForm] = useState<EditForm | null>(null)
   const [showWeight, setShowWeight] = useState(false)
@@ -149,6 +155,24 @@ export default function ProfileScreen() {
         <Button variant="secondary" full onClick={startEdit}>
           Редактировать данные
         </Button>
+      </section>
+
+      <section className={styles.card}>
+        <h3 className={styles.sectionTitle}>Оформление</h3>
+        <div className={styles.segmented} role="radiogroup" aria-label="Тема">
+          {(Object.keys(THEME_LABELS) as ThemeChoice[]).map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              role="radio"
+              aria-checked={theme === choice}
+              className={theme === choice ? `${styles.segment} ${styles.segmentOn}` : styles.segment}
+              onClick={() => changeTheme(choice)}
+            >
+              {THEME_LABELS[choice]}
+            </button>
+          ))}
+        </div>
       </section>
 
       {editing && editForm && (

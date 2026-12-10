@@ -27,7 +27,7 @@
 .card {
   border: 1px solid var(--border);
   border-radius: 20px;
-  background: var(--surface);
+  background: var(--card);
   padding: 12px;
   margin-bottom: 12px;
 }

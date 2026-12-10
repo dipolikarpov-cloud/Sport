@@ -4,6 +4,9 @@ import './index.css'
 import App from './App'
 import UpdatePrompt from './features/pwa/UpdatePrompt'
 import { requestPersistentStorage } from './pwa/persist'
+import { applyTheme, getTheme } from './ui/theme'
+
+applyTheme(getTheme())
 
 void requestPersistentStorage()
 

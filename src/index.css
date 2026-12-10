@@ -1,20 +1,35 @@
-:root {
-  /* Тёмная тема по умолчанию. Акцент — оранжевый. */
-  color-scheme: dark;
+/*
+ * Тема и палитра.
+ * Тема (data-theme): dark (по умолчанию) | light | system.
+ * Палитра (data-palette): по умолчанию — бирюзовая; варианты: violet, sky.
+ * Цвета акцента задаются парами --p-dark / --p-light: первый для тёмной темы,
+ * второй для светлой (на белом нужен более тёмный оттенок).
+ */
 
-  --bg: #0b0c0f;
-  --surface: #15171c;
-  --surface-2: #1d2027;
-  --text: #f3f4f6;
-  --text-secondary: #9ca3af;
-  --border: #262a33;
-  --accent: #f97316;
-  --accent-soft: rgba(249, 115, 22, 0.14);
-  --accent-contrast: #1a0c02;
-  --tab-inactive: #8b919c;
-  --danger: #ef4444;
-  --warning: #facc15;
-  --success: #22c55e;
+:root {
+  --p-dark: #2dd4bf;
+  --p-light: #0f766e;
+
+  /* Тёмная тема — по умолчанию */
+  color-scheme: dark;
+  --bg: #0b0f14;
+  --surface: #151b24;
+  --surface-2: #1d2531;
+  --card: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--accent) 9%, var(--surface)) 0%,
+    var(--surface) 70%
+  );
+  --text: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border: #243044;
+  --accent: var(--p-dark);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --accent-contrast: #07141a;
+  --tab-inactive: #7b8798;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --success: #34d399;
 
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
     Arial, sans-serif;
@@ -23,6 +38,72 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Светлая тема: явный выбор или «как в системе», когда в системе светло */
+:root[data-theme='light'],
+:root[data-theme='system'] {
+  color-scheme: light;
+}
+
+:root[data-theme='light'],
+:root[data-theme='system'] {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --card: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--accent) 7%, #ffffff) 0%,
+    #ffffff 70%
+  );
+  --text: #111827;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --accent: var(--p-light);
+  --accent-contrast: #ffffff;
+  --tab-inactive: #7c8799;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    color-scheme: light;
+  }
+}
+
+/* Вариант «как в системе»: тёмная тема, если в системе тёмная */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+    --bg: #0b0f14;
+    --surface: #151b24;
+    --surface-2: #1d2531;
+    --card: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--accent) 9%, var(--surface)) 0%,
+      var(--surface) 70%
+    );
+    --text: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border: #243044;
+    --accent: var(--p-dark);
+    --accent-contrast: #07141a;
+    --tab-inactive: #7b8798;
+  }
+}
+
+/* Варианты палитры (показываются через data-palette) */
+:root[data-palette='violet'] {
+  --p-dark: #a78bfa;
+  --p-light: #6d28d9;
+}
+
+:root[data-palette='sky'] {
+  --p-dark: #38bdf8;
+  --p-light: #0369a1;
 }
 
 * {
@@ -41,6 +122,7 @@ body {
   background: var(--bg);
   color: var(--text);
   overscroll-behavior: none;
+  overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }

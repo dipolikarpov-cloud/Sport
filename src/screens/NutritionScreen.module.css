@@ -75,7 +75,7 @@
 }
 
 .summary {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 18px;
@@ -136,7 +136,7 @@
 }
 
 .meal {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 14px 16px;
