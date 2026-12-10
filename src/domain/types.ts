@@ -1,0 +1,157 @@
+// Все сущности данных по 03-Модель-данных.md.
+
+export interface BaseRecord {
+  id: string // crypto.randomUUID(), никогда не меняется
+  createdAt: string // ISO 8601 с часовым поясом
+  updatedAt: string // обновляется при каждом изменении
+  deletedAt?: string // «мягкое» удаление (tombstone)
+  deviceId: string // какое устройство последним меняло запись
+}
+
+export type Sex = 'male' | 'female'
+export type Level = 'beginner' | 'intermediate' | 'advanced' | 'pro'
+
+export interface Profile extends BaseRecord {
+  name: string
+  sex: Sex
+  birthDate: string // "YYYY-MM-DD", обязательна
+  heightCm: number
+  level: Level
+  activeProgramId?: string
+}
+
+export interface BodyMeasurement extends BaseRecord {
+  date: string // "YYYY-MM-DD"
+  weightKg?: number
+}
+
+export interface MuscleGroup {
+  id: string
+  name: string
+  view: ('front' | 'back')[]
+  svgPathIds: string[]
+  parentId?: string
+}
+
+export type ExerciseMetric = 'weight_reps' | 'bodyweight_reps' | 'time' | 'distance_time'
+export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight' | string
+
+export interface Exercise extends BaseRecord {
+  source: 'builtin' | 'custom'
+  name: string
+  primaryMuscles: string[]
+  secondaryMuscles: string[]
+  metric: ExerciseMetric
+  equipment?: Equipment
+  description?: string
+  mediaUrl?: string
+  archived?: boolean
+}
+
+export interface ProgramExercise {
+  id: string
+  exerciseId: string
+  sets: number
+  repsMin: number
+  repsMax: number
+  restSec: number
+  targetWeightKg?: number
+  durationSec?: number
+  note?: string
+}
+
+export interface ProgramDay {
+  id: string
+  name: string
+  exercises: ProgramExercise[]
+}
+
+export interface Program extends BaseRecord {
+  source: 'builtin' | 'custom'
+  basedOnProgramId?: string
+  name: string
+  description?: string
+  days: ProgramDay[]
+  archived?: boolean
+}
+
+export interface PerformedSet {
+  id: string
+  index: number
+  weightKg?: number
+  reps?: number
+  durationSec?: number
+  restSecActual?: number
+  completedAt: string
+  isExtra: boolean
+  isWarmup?: boolean
+  rpe?: number
+}
+
+export interface SessionExercise {
+  id: string
+  exerciseId: string
+  exerciseNameSnapshot: string
+  plan?: {
+    sets: number
+    repsMin: number
+    repsMax: number
+    restSec: number
+    targetWeightKg?: number
+  }
+  sets: PerformedSet[]
+  skipped?: boolean
+  replacedExerciseId?: string
+}
+
+export interface WorkoutSession extends BaseRecord {
+  date: string
+  startedAt: string
+  finishedAt?: string
+  programId?: string
+  programDayId?: string
+  programNameSnapshot?: string
+  dayNameSnapshot?: string
+  exercises: SessionExercise[]
+  note?: string
+}
+
+export type NutritionMode = 'cut' | 'maintain' | 'bulk'
+
+export interface NutritionGoal extends BaseRecord {
+  effectiveFrom: string
+  mode: NutritionMode
+  maintenanceKcalManual?: number
+  targetKcal: number
+  proteinG: number
+  fatG: number
+  carbsG: number
+  method: 'manual_maintenance' | 'formula'
+}
+
+export interface FoodEntry extends BaseRecord {
+  date: string
+  meal: 'breakfast' | 'lunch' | 'dinner' | 'snack' | string
+  name: string
+  grams?: number
+  kcal: number
+  proteinG: number
+  fatG: number
+  carbsG: number
+  foodId?: string
+  source: 'manual' | 'my_food' | 'photo' | 'copy'
+  photoMeta?: { model: string; confidence?: number }
+}
+
+export interface MyFood extends BaseRecord {
+  name: string
+  per100g: { kcal: number; proteinG: number; fatG: number; carbsG: number }
+  defaultGrams?: number
+  barcode?: string
+}
+
+// Настройки (не секретные): таблица key → value. Форма уточнится на этапах 4+.
+export interface Settings {
+  key: string
+  value: unknown
+}

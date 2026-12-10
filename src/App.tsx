@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 import { HashRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from './db/db'
+import Onboarding from './features/onboarding/Onboarding'
 import BodyScreen from './screens/BodyScreen'
 import WorkoutScreen from './screens/WorkoutScreen'
 import ProgramsScreen from './screens/ProgramsScreen'
@@ -126,7 +129,7 @@ function TabBar() {
   )
 }
 
-export default function App() {
+function AppShell() {
   return (
     <HashRouter>
       <div className={styles.app}>
@@ -145,4 +148,17 @@ export default function App() {
       </div>
     </HashRouter>
   )
+}
+
+export default function App() {
+  // undefined — ещё читаем; null — нет профиля; объект — профиль есть.
+  const profile = useLiveQuery(async () => (await db.profile.toCollection().first()) ?? null, [])
+
+  if (profile === undefined) {
+    return <div className={styles.loading}>Загрузка…</div>
+  }
+  if (profile === null) {
+    return <Onboarding />
+  }
+  return <AppShell />
 }

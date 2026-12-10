@@ -68,3 +68,19 @@ select {
 a {
   color: var(--accent);
 }
+
+.formControl {
+  font: inherit;
+  font-size: 16px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.formControl:focus {
+  outline: none;
+  border-color: var(--accent);
+}
