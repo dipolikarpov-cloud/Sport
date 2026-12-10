@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bodyMeasurementSchema, profileSchema } from './schemas'
+import { bodyMeasurementSchema, profileSchema, programExerciseSchema } from './schemas'
 
 const base = {
   id: '1',
@@ -40,5 +40,18 @@ describe('profileSchema', () => {
 describe('bodyMeasurementSchema', () => {
   it('отклоняет отрицательный вес', () => {
     expect(bodyMeasurementSchema.safeParse({ ...base, date: '2026-01-01', weightKg: -5 }).success).toBe(false)
+  })
+})
+
+describe('programExerciseSchema', () => {
+  const ex = { id: '1', exerciseId: 'e', sets: 3, repsMin: 8, repsMax: 12, restSec: 90 }
+
+  it('пропускает валидный диапазон повторов', () => {
+    expect(programExerciseSchema.safeParse(ex).success).toBe(true)
+    expect(programExerciseSchema.safeParse({ ...ex, repsMin: 8, repsMax: 8 }).success).toBe(true)
+  })
+
+  it('отклоняет repsMin > repsMax', () => {
+    expect(programExerciseSchema.safeParse({ ...ex, repsMin: 12, repsMax: 8 }).success).toBe(false)
   })
 })

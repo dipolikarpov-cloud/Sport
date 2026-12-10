@@ -48,6 +48,20 @@ export interface Exercise extends BaseRecord {
   archived?: boolean
 }
 
+// Встроенное упражнение из src/content/exercises.json — без полей BaseRecord.
+export interface BuiltinExercise {
+  id: string
+  source: 'builtin'
+  name: string
+  primaryMuscles: string[]
+  secondaryMuscles: string[]
+  metric: ExerciseMetric
+  equipment?: Equipment
+  description?: string
+  mediaUrl?: string
+  archived?: boolean
+}
+
 export interface ProgramExercise {
   id: string
   exerciseId: string
@@ -73,6 +87,15 @@ export interface Program extends BaseRecord {
   description?: string
   days: ProgramDay[]
   archived?: boolean
+}
+
+// Встроенная программа из src/content/programs.json — без полей BaseRecord.
+export interface BuiltinProgram {
+  id: string
+  source: 'builtin'
+  name: string
+  description?: string
+  days: ProgramDay[]
 }
 
 export interface PerformedSet {

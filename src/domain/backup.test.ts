@@ -29,7 +29,7 @@ function makeMeasurement(id: string, date: string, weightKg: number): BodyMeasur
 
 describe('backup', () => {
   it('roundtrip сохраняет данные', () => {
-    const backup = buildBackup(makeProfile(), [makeMeasurement('m1', '2026-01-01', 80)])
+    const backup = buildBackup(makeProfile(), [makeMeasurement('m1', '2026-01-01', 80)], [], [])
     expect(backup.schemaVersion).toBe(SCHEMA_VERSION)
     const parsed = parseBackup(JSON.parse(serializeBackup(backup)))
     expect(parsed.profile?.name).toBe('Дмитрий')

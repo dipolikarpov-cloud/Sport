@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { nowIso } from './base'
-import { bodyMeasurementSchema, profileSchema } from './schemas'
-import type { BodyMeasurement, Profile } from './types'
+import { bodyMeasurementSchema, exerciseSchema, profileSchema, programSchema } from './schemas'
+import type { BodyMeasurement, Exercise, Profile, Program } from './types'
 
 export const SCHEMA_VERSION = 1
 
@@ -10,6 +10,8 @@ export interface BackupData {
   exportedAt: string
   profile: Profile | null
   bodyMeasurements: BodyMeasurement[]
+  customExercises: Exercise[]
+  programs: Program[]
 }
 
 const backupSchema = z.object({
@@ -17,17 +19,23 @@ const backupSchema = z.object({
   exportedAt: z.string().min(1),
   profile: profileSchema.nullable(),
   bodyMeasurements: z.array(bodyMeasurementSchema),
+  customExercises: z.array(exerciseSchema).default([]),
+  programs: z.array(programSchema).default([]),
 })
 
 export function buildBackup(
   profile: Profile | null,
   bodyMeasurements: BodyMeasurement[],
+  customExercises: Exercise[],
+  programs: Program[],
 ): BackupData {
   return {
     schemaVersion: SCHEMA_VERSION,
     exportedAt: nowIso(),
     profile,
     bodyMeasurements,
+    customExercises,
+    programs,
   }
 }
 

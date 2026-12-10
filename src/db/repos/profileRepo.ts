@@ -29,3 +29,20 @@ export async function upsertProfile(input: ProfileInput): Promise<Profile> {
   })
   return record
 }
+
+// Ставит (или сбрасывает, если undefined) активную программу в профиле.
+export async function setActiveProgram(activeProgramId?: string): Promise<Profile> {
+  const existing = await db.profile.toCollection().first()
+  if (!existing) throw new Error('Профиль не найден')
+  const record: Profile = {
+    ...existing,
+    activeProgramId,
+    updatedAt: nowIso(),
+    deviceId: getDeviceId(),
+  }
+  await db.transaction('rw', db.profile, db.outbox, async () => {
+    await db.profile.put(record)
+    await db.outbox.put({ path: PROFILE_PATH })
+  })
+  return record
+}

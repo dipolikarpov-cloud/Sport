@@ -7,9 +7,11 @@ import {
   listMeasurements,
   softDeleteMeasurement,
 } from './repos/bodyMeasurementsRepo'
+import { createCustomExercise, listCustomExercises } from './repos/customExercisesRepo'
+import { listPrograms, saveProgram } from './repos/programsRepo'
 import { exportAll, importAll } from './importExport'
 import { BODY_MEASUREMENTS_PATH, PROFILE_PATH } from './layout'
-import type { Profile } from '../domain/types'
+import type { Profile, Program } from '../domain/types'
 
 beforeEach(async () => {
   await db.delete()
@@ -114,10 +116,58 @@ describe('importExport', () => {
       exportedAt: '2026-01-01T00:00:00+03:00',
       profile: backupProfile,
       bodyMeasurements: [],
+      customExercises: [],
+      programs: [],
     })
     const all = await db.profile.toArray()
     expect(all).toHaveLength(1)
     expect(all[0].id).toBe('backup-id')
     expect(all[0].name).toBe('Из бэкапа')
+  })
+
+  it('экспорт → очистка → импорт возвращает программы и свои упражнения', async () => {
+    await upsertProfile({
+      name: 'Иван',
+      sex: 'male',
+      birthDate: '1990-01-01',
+      heightCm: 180,
+      level: 'beginner',
+    })
+    const exercise = await createCustomExercise({
+      name: 'Жим',
+      primaryMuscles: ['chest'],
+      secondaryMuscles: [],
+      metric: 'weight_reps',
+    })
+    const program: Program = {
+      id: 'prog-1',
+      createdAt: '2026-01-01T00:00:00+03:00',
+      updatedAt: '2026-01-01T00:00:00+03:00',
+      deviceId: 'd',
+      source: 'custom',
+      name: 'Сила',
+      days: [
+        {
+          id: 'day-1',
+          name: 'День 1',
+          exercises: [{ id: 'pe-1', exerciseId: exercise.id, sets: 3, repsMin: 8, repsMax: 12, restSec: 90 }],
+        },
+      ],
+    }
+    await saveProgram(program)
+    const backup = await exportAll()
+    expect(backup.customExercises).toHaveLength(1)
+    expect(backup.programs).toHaveLength(1)
+
+    await db.profile.clear()
+    await db.bodyMeasurements.clear()
+    await db.customExercises.clear()
+    await db.programs.clear()
+
+    await importAll(backup)
+    expect(await listCustomExercises()).toHaveLength(1)
+    const programs = await listPrograms()
+    expect(programs).toHaveLength(1)
+    expect(programs[0].days[0].exercises[0].exerciseId).toBe(exercise.id)
   })
 })
