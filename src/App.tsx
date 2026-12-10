@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useEffect } from 'react'
-import { HashRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
+import { HashRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db/db'
 import { getActiveWorkout } from './db/repos/workoutsRepo'
@@ -139,27 +139,43 @@ function TabBar() {
   )
 }
 
+// Цвет раздела: каждая вкладка и её статистика имеют свой акцент (см. index.css).
+function sectionOf(pathname: string): string {
+  if (pathname.startsWith('/workout') || pathname.startsWith('/stats/workout')) return 'workout'
+  if (pathname.startsWith('/programs')) return 'programs'
+  if (pathname.startsWith('/nutrition') || pathname.startsWith('/stats/nutrition')) return 'nutrition'
+  if (pathname.startsWith('/profile')) return 'profile'
+  return 'body'
+}
+
+function ShellFrame() {
+  const { pathname } = useLocation()
+  return (
+    <div className={styles.app} data-section={sectionOf(pathname)}>
+      <div className={styles.content}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/body" replace />} />
+          <Route path="/body" element={<BodyScreen />} />
+          <Route path="/workout" element={<WorkoutScreen />} />
+          <Route path="/programs" element={<ProgramsScreen />} />
+          <Route path="/nutrition" element={<NutritionScreen />} />
+          <Route path="/profile" element={<ProfileScreen />} />
+          <Route path="/stats/workout" element={<StatsWorkoutScreen />} />
+          <Route path="/stats/nutrition" element={<StatsNutritionScreen />} />
+          <Route path="/stats/body" element={<StatsBodyScreen />} />
+          <Route path="*" element={<Navigate to="/body" replace />} />
+        </Routes>
+      </div>
+      <WorkoutBanner />
+      <TabBar />
+    </div>
+  )
+}
+
 function AppShell() {
   return (
     <HashRouter>
-      <div className={styles.app}>
-        <div className={styles.content}>
-          <Routes>
-            <Route path="/" element={<Navigate to="/body" replace />} />
-            <Route path="/body" element={<BodyScreen />} />
-            <Route path="/workout" element={<WorkoutScreen />} />
-            <Route path="/programs" element={<ProgramsScreen />} />
-            <Route path="/nutrition" element={<NutritionScreen />} />
-            <Route path="/profile" element={<ProfileScreen />} />
-            <Route path="/stats/workout" element={<StatsWorkoutScreen />} />
-            <Route path="/stats/nutrition" element={<StatsNutritionScreen />} />
-            <Route path="/stats/body" element={<StatsBodyScreen />} />
-            <Route path="*" element={<Navigate to="/body" replace />} />
-          </Routes>
-        </div>
-        <WorkoutBanner />
-        <TabBar />
-      </div>
+      <ShellFrame />
     </HashRouter>
   )
 }

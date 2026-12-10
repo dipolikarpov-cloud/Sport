@@ -95,6 +95,69 @@
   }
 }
 
+/* Цвет каждого раздела: своя пара для тёмной (--s-dark) и светлой (--s-light) темы.
+   Вкладка «Тело» и её статистика — фиолетовый, «Тренировка» — небесный,
+   «Программы» — янтарный, «Питание» — изумрудный, «Профиль» — розовый. */
+[data-section='body'] {
+  --s-dark: #a78bfa;
+  --s-light: #6d28d9;
+}
+
+[data-section='workout'] {
+  --s-dark: #38bdf8;
+  --s-light: #0369a1;
+}
+
+[data-section='programs'] {
+  --s-dark: #fbbf24;
+  --s-light: #b45309;
+}
+
+[data-section='nutrition'] {
+  --s-dark: #34d399;
+  --s-light: #047857;
+}
+
+[data-section='profile'] {
+  --s-dark: #f472b6;
+  --s-light: #be185d;
+}
+
+[data-section] {
+  --accent: var(--s-dark);
+  --accent-soft: color-mix(in srgb, var(--s-dark) 16%, transparent);
+  --card: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--s-dark) 9%, var(--surface)) 0%,
+    var(--surface) 70%
+  );
+}
+
+:root[data-theme='light'] [data-section] {
+  --accent-soft: color-mix(in srgb, var(--s-light) 14%, transparent);
+}
+
+:root[data-theme='light'] [data-section] {
+  --accent: var(--s-light);
+  --card: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--s-light) 7%, #ffffff) 0%,
+    #ffffff 70%
+  );
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] [data-section] {
+    --accent: var(--s-light);
+    --accent-soft: color-mix(in srgb, var(--s-light) 14%, transparent);
+    --card: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--s-light) 7%, #ffffff) 0%,
+      #ffffff 70%
+    );
+  }
+}
+
 * {
   box-sizing: border-box;
 }
