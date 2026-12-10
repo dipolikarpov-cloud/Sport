@@ -66,10 +66,10 @@ function withExerciseIds(session: WorkoutSession): WorkoutSession {
 
 function mapExercise(
   session: WorkoutSession,
-  exerciseId: string,
+  sessionExerciseId: string,
   fn: (ex: SessionExercise) => SessionExercise,
 ): WorkoutSession {
-  const exercises = session.exercises.map((ex) => (ex.exerciseId === exerciseId ? fn(ex) : ex))
+  const exercises = session.exercises.map((ex) => (ex.id === sessionExerciseId ? fn(ex) : ex))
   return withExerciseIds({ ...session, exercises })
 }
 
@@ -90,17 +90,21 @@ export function addExerciseToSession(
   return withExerciseIds({ ...session, exercises: [...session.exercises, ex] })
 }
 
-export function skipSessionExercise(session: WorkoutSession, exerciseId: string, skipped: boolean): WorkoutSession {
-  return mapExercise(session, exerciseId, (ex) => ({ ...ex, skipped }))
+export function skipSessionExercise(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+  skipped: boolean,
+): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => ({ ...ex, skipped }))
 }
 
 export function replaceSessionExercise(
   session: WorkoutSession,
-  exerciseId: string,
+  sessionExerciseId: string,
   newExerciseId: string,
   newName: string,
 ): WorkoutSession {
-  return mapExercise(session, exerciseId, (ex) => ({
+  return mapExercise(session, sessionExerciseId, (ex) => ({
     ...ex,
     exerciseId: newExerciseId,
     exerciseNameSnapshot: newName,
@@ -111,11 +115,11 @@ export function replaceSessionExercise(
 
 export function updateSet(
   session: WorkoutSession,
-  exerciseId: string,
+  sessionExerciseId: string,
   setId: string,
   patch: Partial<PerformedSet>,
 ): WorkoutSession {
-  return mapExercise(session, exerciseId, (ex) => ({
+  return mapExercise(session, sessionExerciseId, (ex) => ({
     ...ex,
     sets: ex.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)),
   }))
@@ -124,11 +128,11 @@ export function updateSet(
 // Зафиксировать подход: completedAt + фактический отдых перед ним (на предыдущем подходе).
 export function completeSet(
   session: WorkoutSession,
-  exerciseId: string,
+  sessionExerciseId: string,
   setId: string,
   completedAt = nowIso(),
 ): WorkoutSession {
-  return mapExercise(session, exerciseId, (ex) => {
+  return mapExercise(session, sessionExerciseId, (ex) => {
     const sets = [...ex.sets]
     const idx = sets.findIndex((s) => s.id === setId)
     if (idx < 0) return ex
@@ -142,15 +146,15 @@ export function completeSet(
   })
 }
 
-export function addExtraSet(session: WorkoutSession, exerciseId: string): WorkoutSession {
-  return mapExercise(session, exerciseId, (ex) => {
+export function addExtraSet(session: WorkoutSession, sessionExerciseId: string): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => {
     const nextIndex = ex.sets.length
     return { ...ex, sets: [...ex.sets, { id: newId(), index: nextIndex, isExtra: true, isWarmup: false }] }
   })
 }
 
-export function removeSet(session: WorkoutSession, exerciseId: string, setId: string): WorkoutSession {
-  return mapExercise(session, exerciseId, (ex) => ({
+export function removeSet(session: WorkoutSession, sessionExerciseId: string, setId: string): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => ({
     ...ex,
     sets: ex.sets
       .filter((s) => s.id !== setId)

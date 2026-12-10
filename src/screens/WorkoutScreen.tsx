@@ -293,7 +293,7 @@ function ActiveView({
   onFinish: () => void
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(session.exercises[0]?.id ?? null)
-  const [picker, setPicker] = useState<null | { mode: 'add' } | { mode: 'replace'; exerciseId: string }>(null)
+  const [picker, setPicker] = useState<null | { mode: 'add' } | { mode: 'replace'; sessionExerciseId: string }>(null)
 
   // Последняя завершённая тренировка по каждому упражнению.
   const lastByExercise: Record<string, WorkoutSession> = {}
@@ -369,25 +369,25 @@ function ActiveView({
                       key={s.id}
                       set={s}
                       suggested={prefillSet(ex.plan, lastSets, i)}
-                      onDraft={(patch) => mutate((cur) => updateSet(cur, ex.exerciseId, s.id, patch))}
-                      onComplete={() => mutate((cur) => completeSet(cur, ex.exerciseId, s.id))}
-                      onRemove={() => mutate((cur) => removeSet(cur, ex.exerciseId, s.id))}
-                      onToggleWarmup={(w) => mutate((cur) => updateSet(cur, ex.exerciseId, s.id, { isWarmup: w }))}
-                      onRestChange={(sec) => mutate((cur) => updateSet(cur, ex.exerciseId, s.id, { restSecActual: sec }))}
+                      onDraft={(patch) => mutate((cur) => updateSet(cur, ex.id, s.id, patch))}
+                      onComplete={() => mutate((cur) => completeSet(cur, ex.id, s.id))}
+                      onRemove={() => mutate((cur) => removeSet(cur, ex.id, s.id))}
+                      onToggleWarmup={(w) => mutate((cur) => updateSet(cur, ex.id, s.id, { isWarmup: w }))}
+                      onRestChange={(sec) => mutate((cur) => updateSet(cur, ex.id, s.id, { restSecActual: sec }))}
                     />
                   ))}
 
                   <div className={styles.exActions}>
-                    <Button variant="secondary" onClick={() => mutate((cur) => addExtraSet(cur, ex.exerciseId))}>
+                    <Button variant="secondary" onClick={() => mutate((cur) => addExtraSet(cur, ex.id))}>
                       + Подход
                     </Button>
                     <Button
                       variant="secondary"
-                      onClick={() => mutate((cur) => skipSessionExercise(cur, ex.exerciseId, !ex.skipped))}
+                      onClick={() => mutate((cur) => skipSessionExercise(cur, ex.id, !ex.skipped))}
                     >
                       {ex.skipped ? 'Вернуть' : 'Пропустить'}
                     </Button>
-                    <Button variant="secondary" onClick={() => setPicker({ mode: 'replace', exerciseId: ex.exerciseId })}>
+                    <Button variant="secondary" onClick={() => setPicker({ mode: 'replace', sessionExerciseId: ex.id })}>
                       Заменить
                     </Button>
                   </div>
@@ -408,14 +408,14 @@ function ActiveView({
       {picker && (
         <PickerOverlay
           mode={picker.mode}
-          exerciseId={picker.mode === 'replace' ? picker.exerciseId : undefined}
+          sessionExerciseId={picker.mode === 'replace' ? picker.sessionExerciseId : undefined}
           catalog={catalog}
           onAdd={(e) => {
             mutate((cur) => addExerciseToSession(cur, e.id, e.name))
             setPicker(null)
           }}
-          onReplace={(origId, e) => {
-            mutate((cur) => replaceSessionExercise(cur, origId, e.id, e.name))
+          onReplace={(sessionExerciseId, e) => {
+            mutate((cur) => replaceSessionExercise(cur, sessionExerciseId, e.id, e.name))
             setPicker(null)
           }}
           onClose={() => setPicker(null)}
@@ -427,17 +427,17 @@ function ActiveView({
 
 function PickerOverlay({
   mode,
-  exerciseId,
+  sessionExerciseId,
   catalog,
   onAdd,
   onReplace,
   onClose,
 }: {
   mode: 'add' | 'replace'
-  exerciseId?: string
+  sessionExerciseId?: string
   catalog: CatalogExercise[]
   onAdd: (e: CatalogExercise) => void
-  onReplace: (origId: string, e: CatalogExercise) => void
+  onReplace: (sessionExerciseId: string, e: CatalogExercise) => void
   onClose: () => void
 }) {
   const [creating, setCreating] = useState(false)
@@ -448,7 +448,7 @@ function PickerOverlay({
         {creating ? (
           <ExerciseEditor
             onSaved={(exercise) => {
-              if (mode === 'replace' && exerciseId) onReplace(exerciseId, exercise)
+              if (mode === 'replace' && sessionExerciseId) onReplace(sessionExerciseId, exercise)
               else onAdd(exercise)
               setCreating(false)
             }}
@@ -464,7 +464,7 @@ function PickerOverlay({
                     type="button"
                     className={styles.pickerItem}
                     onClick={() => {
-                      if (mode === 'replace' && exerciseId) onReplace(exerciseId, e)
+                      if (mode === 'replace' && sessionExerciseId) onReplace(sessionExerciseId, e)
                       else onAdd(e)
                     }}
                   >

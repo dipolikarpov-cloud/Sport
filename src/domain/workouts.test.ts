@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  addExerciseToSession,
+  addExtraSet,
   buildSession,
+  completeSet,
   computeRestSec,
   computeSessionStats,
   durationSec,
@@ -198,5 +201,26 @@ describe('поиск прошлого раза', () => {
     const a = finished('2026-12-09', 'bench', { programId: 'p1', dayId: 'day1' })
     const b = finished('2026-12-10', 'bench', { programId: 'p1', dayId: 'day1' })
     expect(findLastSessionForDay([a, b], 'p1', 'day1')).toBe(b)
+  })
+})
+
+describe('мутации по SessionExercise.id', () => {
+  it('одно упражнение дважды — правка затрагивает только одно', () => {
+    let session = buildSession(undefined, undefined, (id) => id, '2026-12-10', ISO)
+    session = addExerciseToSession(session, 'bench', 'Жим')
+    session = addExerciseToSession(session, 'bench', 'Жим')
+
+    const [a, b] = session.exercises
+    expect(a.id).not.toBe(b.id)
+    expect(a.exerciseId).toBe('bench')
+    expect(b.exerciseId).toBe('bench')
+
+    const withExtra = addExtraSet(session, a.id)
+    expect(withExtra.exercises[0].sets).toHaveLength(4)
+    expect(withExtra.exercises[1].sets).toHaveLength(3)
+
+    const done = completeSet(withExtra, a.id, withExtra.exercises[0].sets[0].id)
+    expect(done.exercises[0].sets[0].completedAt).toBeTruthy()
+    expect(done.exercises[1].sets[0].completedAt).toBeUndefined()
   })
 })
