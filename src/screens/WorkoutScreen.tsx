@@ -22,7 +22,6 @@ import {
   computeSessionStats,
   findLastSessionForDay,
   finishSession,
-  formatDurationSec,
   formatRestSec,
   lastExerciseInSession,
   latestRest,
@@ -317,13 +316,11 @@ function ActiveView({
   const latest = latestRest(session)
   const restRemaining = latest ? restRemainingSec(latest.completedAt, latest.restSec, now) : null
 
-  const totalSec = Math.round((now - Date.parse(session.startedAt)) / 1000)
   const title = session.dayNameSnapshot ?? session.programNameSnapshot ?? 'Свободная тренировка'
 
   return (
     <Page title={title}>
       <div className={styles.headerRow}>
-        <span className={styles.timer}>{formatDurationSec(totalSec)}</span>
         <label className={styles.keepAwake}>
           <input type="checkbox" checked={keepAwake} onChange={onToggleKeepAwake} />
           Не гасить экран
@@ -429,7 +426,7 @@ function ActiveView({
       <Button full variant="secondary" onClick={() => setPicker({ mode: 'add' })}>
         + Добавить упражнение
       </Button>
-      <Button full variant="danger" onClick={onFinish}>
+      <Button full variant="secondary" onClick={onFinish}>
         Завершить тренировку
       </Button>
 
@@ -687,10 +684,6 @@ function SummaryView({
   return (
     <Page title="Итоги тренировки">
       <div className={styles.summary}>
-        <div className={styles.statRow}>
-          <span>Длительность</span>
-          <span>{formatDurationSec(stats.durationSec)}</span>
-        </div>
         <div className={styles.statRow}>
           <span>Рабочих подходов</span>
           <span>{stats.setCount}</span>

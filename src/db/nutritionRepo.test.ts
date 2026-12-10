@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
 import { NUTRITION_GOALS_PATH, NUTRITION_MY_FOODS_PATH } from './layout'
-import { copyDay, copyMeal, addEntry, listForDate, softDeleteEntry, updateEntry } from './repos/foodEntriesRepo'
+import {
+  copyDay,
+  copyMeal,
+  addEntry,
+  listForDate,
+  softDeleteEntry,
+  updateEntry,
+} from './repos/foodEntriesRepo'
 import { listGoals, saveGoal } from './repos/nutritionGoalsRepo'
 import { listMyFoods, saveMyFood, softDeleteMyFood } from './repos/myFoodsRepo'
 import { exportAll, importAll } from './importExport'
@@ -93,7 +100,10 @@ describe('foodEntriesRepo', () => {
 describe('myFoodsRepo', () => {
   it('список пустой по умолчанию; поиск без учёта регистра; мягкое удаление', async () => {
     expect(await listMyFoods()).toHaveLength(0)
-    const f = await saveMyFood({ name: 'Творог 5%', per100g: { kcal: 121, proteinG: 17, fatG: 5, carbsG: 2 } })
+    const f = await saveMyFood({
+      name: 'Творог 5%',
+      per100g: { kcal: 121, proteinG: 17, fatG: 5, carbsG: 2 },
+    })
     expect(await db.outbox.get(NUTRITION_MY_FOODS_PATH)).toBeTruthy()
     expect((await listMyFoods('творог')).map((x) => x.id)).toEqual([f.id])
     await softDeleteMyFood(f.id)
@@ -129,5 +139,41 @@ describe('экспорт/импорт питания', () => {
     expect(old.myFoods).toEqual([])
     await importAll(old)
     expect(await listGoals()).toHaveLength(0)
+  })
+})
+
+describe('приёмы пищи в профиле', () => {
+  it('сохранение списка приёмов и старые записи после удаления приёма', async () => {
+    const { upsertProfile, saveMeals, getProfile } = await import('./repos/profileRepo')
+    await upsertProfile({
+      name: 'Тест',
+      sex: 'male',
+      birthDate: '1990-01-01',
+      heightCm: 180,
+      level: 'beginner',
+    })
+    const custom = [
+      { id: 'breakfast', name: 'Завтрак' },
+      { id: 'meal-x1', name: 'Перекус 2' },
+      { id: 'dinner', name: 'Ужин' },
+    ]
+    await saveMeals(custom)
+    expect((await getProfile())?.meals).toEqual(custom)
+    const today = todayLocalDate()
+    await addEntry({
+      date: today,
+      meal: 'meal-x1',
+      name: 'Орехи',
+      kcal: 200,
+      proteinG: 5,
+      fatG: 15,
+      carbsG: 5,
+      source: 'manual',
+    })
+    // «Удаляем» приём: список без него, запись остаётся в дневнике с прежним meal.
+    await saveMeals(custom.filter((m) => m.id !== 'meal-x1'))
+    const left = await listForDate(today)
+    expect(left.map((e) => e.meal)).toEqual(['meal-x1'])
+    expect(left[0].name).toBe('Орехи')
   })
 })

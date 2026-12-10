@@ -330,8 +330,7 @@ function SessionRow({
           </span>
           <span className={styles.rowSub}>
             {' '}
-            {sum.setCount} подх. · {sum.tonnageKg.toLocaleString('ru-RU')} кг ·{' '}
-            {formatDurationSec(sum.durationSec)}
+            {sum.setCount} подх. · {sum.tonnageKg.toLocaleString('ru-RU')} кг
           </span>
         </span>
         <span className={styles.rowSub}>{open ? '▴' : '▾'}</span>

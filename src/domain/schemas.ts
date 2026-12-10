@@ -1,9 +1,7 @@
 import { z } from 'zod'
 
 // ISO 8601 с часовым поясом (Z или ±hh:mm), миллисекунды необязательны.
-const iso = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/)
+const iso = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/)
 const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 
 const base = {
@@ -22,6 +20,7 @@ export const profileSchema = z.object({
   heightCm: z.number().positive(),
   level: z.enum(['beginner', 'intermediate', 'advanced', 'pro']),
   activeProgramId: z.string().min(1).optional(),
+  meals: z.array(z.object({ id: z.string().min(1), name: z.string().min(1).max(40) })).optional(),
 })
 
 export const bodyMeasurementSchema = z.object({
@@ -134,7 +133,9 @@ export const nutritionGoalSchema = z.object({
   effectiveFrom: dateStr,
   mode: z.enum(['cut', 'maintain', 'bulk']),
   // Старые записи без поля читаются как «умеренная активность».
-  activityLevel: z.enum(['sedentary', 'light', 'moderate', 'high', 'very_high']).default('moderate'),
+  activityLevel: z
+    .enum(['sedentary', 'light', 'moderate', 'high', 'very_high'])
+    .default('moderate'),
   maintenanceKcalManual: z.number().positive().optional(),
   targetKcal: z.number().nonnegative(),
   proteinG: z.number().nonnegative(),
@@ -147,7 +148,7 @@ export const nutritionGoalSchema = z.object({
 export const foodEntrySchema = z.object({
   ...base,
   date: dateStr,
-  meal: z.enum(['breakfast', 'lunch', 'dinner', 'snack']),
+  meal: z.string().min(1),
   name: z.string().min(1),
   grams: z.number().positive().optional(),
   kcal: z.number().nonnegative(),

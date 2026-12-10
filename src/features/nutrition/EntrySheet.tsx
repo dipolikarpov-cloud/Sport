@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { addEntry, softDeleteEntry, updateEntry } from '../../db/repos/foodEntriesRepo'
 import { listMyFoods, saveMyFood } from '../../db/repos/myFoodsRepo'
 import { parseDecimalInput } from '../../domain/parse'
-import { MEAL_LABELS } from '../../domain/labels'
 import { macrosMismatch, per100gFromTotal, scaleFood } from '../../domain/nutrition'
 import type { FoodEntry, Meal, MyFood } from '../../domain/types'
 import Button from '../../ui/Button'
@@ -14,30 +13,40 @@ import styles from './EntrySheet.module.css'
 interface EntrySheetProps {
   date: string
   meal: Meal
+  mealName: string
   entry?: FoodEntry // передан — режим редактирования
   onClose: () => void
 }
 
 type Step = 'pick' | 'portion' | 'manual'
 
-export default function EntrySheet({ date, meal, entry, onClose }: EntrySheetProps) {
+export default function EntrySheet({ date, meal, mealName, entry, onClose }: EntrySheetProps) {
   const [step, setStep] = useState<Step>(entry ? 'manual' : 'pick')
   const [query, setQuery] = useState('')
   const [chosen, setChosen] = useState<MyFood | null>(null)
   const [portion, setPortion] = useState('')
   const foods = useLiveQuery(() => listMyFoods(query), [query])
 
-  const title = `${MEAL_LABELS[meal]}${entry ? ' · правка' : ''}`
+  const title = `${mealName}${entry ? ' · правка' : ''}`
 
   return (
     <Sheet title={title} onClose={onClose}>
       {step === 'pick' && (
         <div>
           <Field label="Поиск в «Моих продуктах»" htmlFor="food-search">
-            <input id="food-search" className="formControl" type="search" value={query} placeholder="Название" onChange={(e) => setQuery(e.target.value)} />
+            <input
+              id="food-search"
+              className="formControl"
+              type="search"
+              value={query}
+              placeholder="Название"
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </Field>
           {foods && foods.length === 0 && (
-            <p className={styles.muted}>{query ? 'Ничего не найдено.' : 'В «Моих продуктах» пока пусто.'}</p>
+            <p className={styles.muted}>
+              {query ? 'Ничего не найдено.' : 'В «Моих продуктах» пока пусто.'}
+            </p>
           )}
           <ul className={styles.list}>
             {foods?.map((f) => (
@@ -80,7 +89,9 @@ export default function EntrySheet({ date, meal, entry, onClose }: EntrySheetPro
         />
       )}
 
-      {step === 'manual' && <ManualForm date={date} meal={meal} entry={entry} onSaved={onClose} onDeleted={onClose} />}
+      {step === 'manual' && (
+        <ManualForm date={date} meal={meal} entry={entry} onSaved={onClose} onDeleted={onClose} />
+      )}
     </Sheet>
   )
 }
@@ -126,8 +137,18 @@ function PortionForm({
   return (
     <div>
       <p className={styles.foodName}>{food.name}</p>
-      <Field label="Граммы" htmlFor="portion" error={!valid && portion ? 'Введите граммы больше нуля' : undefined}>
-        <input id="portion" className="formControl" inputMode="decimal" value={portion} onChange={(e) => onPortion(e.target.value)} />
+      <Field
+        label="Граммы"
+        htmlFor="portion"
+        error={!valid && portion ? 'Введите граммы больше нуля' : undefined}
+      >
+        <input
+          id="portion"
+          className="formControl"
+          inputMode="decimal"
+          value={portion}
+          onChange={(e) => onPortion(e.target.value)}
+        />
       </Field>
       {scaled && (
         <p className={styles.preview}>
@@ -181,7 +202,14 @@ function ManualForm({
     if (!name.trim()) return setError('Введите название.')
     if (kcalNum === null || kcalNum < 0) return setError('Введите калории (число, 0 и больше).')
     if (grams.trim() && !hasGrams) return setError('Граммы должны быть больше нуля или пустыми.')
-    const values = { name: name.trim(), kcal: Math.round(kcalNum), proteinG: p, fatG: f, carbsG: c, grams: hasGrams ? gramsNum! : undefined }
+    const values = {
+      name: name.trim(),
+      kcal: Math.round(kcalNum),
+      proteinG: p,
+      fatG: f,
+      carbsG: c,
+      grams: hasGrams ? gramsNum! : undefined,
+    }
 
     if (entry) {
       await updateEntry(entry.id, { ...values, source: entry.source })
@@ -191,7 +219,10 @@ function ManualForm({
     if (saveToFoods && hasGrams) {
       await saveMyFood({
         name: values.name,
-        per100g: per100gFromTotal({ kcal: values.kcal, proteinG: p, fatG: f, carbsG: c }, gramsNum!),
+        per100g: per100gFromTotal(
+          { kcal: values.kcal, proteinG: p, fatG: f, carbsG: c },
+          gramsNum!,
+        ),
         defaultGrams: gramsNum!,
       })
     }
@@ -208,28 +239,76 @@ function ManualForm({
   return (
     <div>
       <Field label="Название" htmlFor="m-name">
-        <input id="m-name" className="formControl" value={name} onChange={(e) => setName(e.target.value)} />
+        <input
+          id="m-name"
+          className="formControl"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </Field>
-      <Field label="Граммы (необязательно)" htmlFor="m-grams" hint="Нужны, если хотите сохранить продукт в «Мои продукты»">
-        <input id="m-grams" className="formControl" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
+      <Field
+        label="Граммы (необязательно)"
+        htmlFor="m-grams"
+        hint="Нужны, если хотите сохранить продукт в «Мои продукты»"
+      >
+        <input
+          id="m-grams"
+          className="formControl"
+          inputMode="decimal"
+          value={grams}
+          onChange={(e) => setGrams(e.target.value)}
+        />
       </Field>
       <Field label="Калории, ккал" htmlFor="m-kcal">
-        <input id="m-kcal" className="formControl" inputMode="decimal" value={kcal} onChange={(e) => setKcal(e.target.value)} />
+        <input
+          id="m-kcal"
+          className="formControl"
+          inputMode="decimal"
+          value={kcal}
+          onChange={(e) => setKcal(e.target.value)}
+        />
       </Field>
       <div className={styles.row}>
         <Field label="Белок, г" htmlFor="m-p">
-          <input id="m-p" className="formControl" inputMode="decimal" value={protein} onChange={(e) => setProtein(e.target.value)} />
+          <input
+            id="m-p"
+            className="formControl"
+            inputMode="decimal"
+            value={protein}
+            onChange={(e) => setProtein(e.target.value)}
+          />
         </Field>
         <Field label="Жиры, г" htmlFor="m-f">
-          <input id="m-f" className="formControl" inputMode="decimal" value={fat} onChange={(e) => setFat(e.target.value)} />
+          <input
+            id="m-f"
+            className="formControl"
+            inputMode="decimal"
+            value={fat}
+            onChange={(e) => setFat(e.target.value)}
+          />
         </Field>
         <Field label="Углеводы, г" htmlFor="m-c">
-          <input id="m-c" className="formControl" inputMode="decimal" value={carbs} onChange={(e) => setCarbs(e.target.value)} />
+          <input
+            id="m-c"
+            className="formControl"
+            inputMode="decimal"
+            value={carbs}
+            onChange={(e) => setCarbs(e.target.value)}
+          />
         </Field>
       </div>
-      {mismatch && <p className={styles.warn}>Калории не сходятся с Б/Ж/У больше чем на 20 %. Можно сохранить.</p>}
+      {mismatch && (
+        <p className={styles.warn}>
+          Калории не сходятся с Б/Ж/У больше чем на 20 %. Можно сохранить.
+        </p>
+      )}
       <label className={styles.check}>
-        <input type="checkbox" checked={saveToFoods && hasGrams} disabled={!hasGrams} onChange={(e) => setSaveToFoods(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={saveToFoods && hasGrams}
+          disabled={!hasGrams}
+          onChange={(e) => setSaveToFoods(e.target.checked)}
+        />
         Сохранить в «Мои продукты» (пересчитать на 100 г)
       </label>
       {error && <p className={styles.error}>{error}</p>}

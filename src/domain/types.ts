@@ -18,6 +18,7 @@ export interface Profile extends BaseRecord {
   heightCm: number
   level: Level
   activeProgramId?: string
+  meals?: MealSlot[] // приёмы пищи; нет поля = стандартные четыре
 }
 
 export interface BodyMeasurement extends BaseRecord {
@@ -143,7 +144,13 @@ export interface WorkoutSession extends BaseRecord {
 export type NutritionMode = 'cut' | 'maintain' | 'bulk'
 
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'high' | 'very_high'
-export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+// Приём пищи: id приёма из настроек (стандартные — breakfast, lunch, dinner, snack; свои — meal-…).
+export type Meal = string
+
+export interface MealSlot {
+  id: string
+  name: string
+}
 
 export interface NutritionGoal extends BaseRecord {
   effectiveFrom: string

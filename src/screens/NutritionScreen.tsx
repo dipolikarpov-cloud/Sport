@@ -12,12 +12,16 @@ import { listGoals } from '../db/repos/nutritionGoalsRepo'
 import { copyDay, copyMeal, listForDate, softDeleteEntry } from '../db/repos/foodEntriesRepo'
 import { latestMeasurement } from '../db/repos/bodyMeasurementsRepo'
 import { addDays, formatDateRu, todayLocalDate } from '../domain/date'
-import { MEAL_LABELS, MEALS, MODE_LABELS } from '../domain/labels'
+import { MODE_LABELS } from '../domain/labels'
+import { activeMeals } from '../domain/meals'
+import { getProfile } from '../db/repos/profileRepo'
+import MealsSettings from '../features/nutrition/MealsSettings'
 import { goalForDate, sumDay } from '../domain/nutrition'
 import type { FoodEntry, Meal } from '../domain/types'
 import styles from './NutritionScreen.module.css'
 
-type SheetState = { kind: 'settings' } | { kind: 'entry'; meal: Meal; entry?: FoodEntry } | null
+type SheetState =
+  { kind: 'settings' } | { kind: 'meals' } | { kind: 'entry'; meal: Meal; entry?: FoodEntry } | null
 
 export default function NutritionScreen() {
   // Ссылка из статистики: /nutrition?date=YYYY-MM-DD открывает этот день.
@@ -31,6 +35,9 @@ export default function NutritionScreen() {
   const [message, setMessage] = useState<string | null>(null)
 
   const goals = useLiveQuery(() => listGoals(), [])
+  const profile = useLiveQuery(() => getProfile(), [], undefined)
+  const meals = activeMeals(profile?.meals)
+  const mealNameOf = (id: string) => meals.find((m) => m.id === id)?.name ?? 'Удалённый приём'
   const entries = useLiveQuery(() => listForDate(date), [date])
   const weight = useLiveQuery(async () => (await latestMeasurement())?.weightKg, [])
 
@@ -38,6 +45,9 @@ export default function NutritionScreen() {
   const goalOfDay = goals ? goalForDate(goals, date) : undefined
   const goalToday = goals ? goalForDate(goals, today) : undefined
   const totals = sumDay(entries ?? [])
+  // Записи приёмов, которых больше нет в настройках: показываются отдельным блоком, не теряются.
+  const knownMealIds = new Set(meals.map((m) => m.id))
+  const orphanEntries = (entries ?? []).filter((e) => !knownMealIds.has(e.meal))
   const isToday = date === today
   // Баннер: норма считалась по другому весу, чем последний в журнале (сравниваем с актуальной нормой).
   const weightChanged =
@@ -164,21 +174,21 @@ export default function NutritionScreen() {
         </p>
       )}
 
-      {MEALS.map((meal) => {
+      {meals.map(({ id: meal, name: mealName }) => {
         const list = (entries ?? []).filter((e) => e.meal === meal)
         const mealKcal = sumDay(list).kcal
         return (
           <section key={meal} className={styles.meal}>
             <header className={styles.mealHeader}>
               <div>
-                <h2 className={styles.mealTitle}>{MEAL_LABELS[meal]}</h2>
+                <h2 className={styles.mealTitle}>{mealName}</h2>
                 <span className={styles.mealKcal}>{mealKcal} ккал</span>
               </div>
               <button
                 type="button"
                 className={styles.addBtn}
                 onClick={() => setSheet({ kind: 'entry', meal })}
-                aria-label={`Добавить в ${MEAL_LABELS[meal]}`}
+                aria-label={`Добавить в ${mealName}`}
               >
                 +
               </button>
@@ -212,7 +222,7 @@ export default function NutritionScreen() {
                 ))}
               </ul>
             )}
-            {copyFrom?.meal === meal ? (
+            {copyFrom && copyFrom.meal === meal ? (
               <div className={styles.copyRow}>
                 <input
                   type="date"
@@ -243,11 +253,46 @@ export default function NutritionScreen() {
         <Button variant="secondary" full onClick={repeatYesterday}>
           Повторить вчера
         </Button>
+        <Button variant="secondary" full onClick={() => setSheet({ kind: 'meals' })}>
+          Приёмы пищи
+        </Button>
       </div>
+
+      {orphanEntries.length > 0 && (
+        <section className={styles.meal}>
+          <header className={styles.mealHeader}>
+            <h2 className={styles.mealTitle}>Удалённые приёмы</h2>
+          </header>
+          <ul className={styles.entries}>
+            {orphanEntries.map((e) => (
+              <li key={e.id} className={styles.entry}>
+                <button
+                  type="button"
+                  className={styles.entryMain}
+                  onClick={() => setSheet({ kind: 'entry', meal: e.meal, entry: e })}
+                >
+                  <span>{e.name}</span>
+                  <span className={styles.muted}>{e.kcal} ккал</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {sheet?.kind === 'settings' && (
         <Sheet title="Настройки питания" onClose={() => setSheet(null)}>
           <GoalSettings onSaved={() => setSheet(null)} />
+        </Sheet>
+      )}
+      {sheet?.kind === 'meals' && (
+        <Sheet title="Приёмы пищи" onClose={() => setSheet(null)}>
+          <MealsSettings
+            meals={meals}
+            countById={Object.fromEntries(
+              meals.map((m) => [m.id, (entries ?? []).filter((e) => e.meal === m.id).length]),
+            )}
+          />
         </Sheet>
       )}
       {sheet?.kind === 'entry' && (
@@ -255,6 +300,7 @@ export default function NutritionScreen() {
           key={`${sheet.meal}-${sheet.entry?.id ?? 'new'}`}
           date={date}
           meal={sheet.meal}
+          mealName={mealNameOf(sheet.meal)}
           entry={sheet.entry}
           onClose={() => setSheet(null)}
         />

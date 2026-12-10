@@ -1,4 +1,4 @@
-import type { ActivityLevel, Level, Meal, NutritionMode, Sex } from './types'
+import type { ActivityLevel, Level, NutritionMode, Sex } from './types'
 
 export const SEX_LABELS: Record<Sex, string> = {
   male: 'Мужской',
@@ -26,11 +26,3 @@ export const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
   very_high: 'Очень высокая',
 }
 
-export const MEAL_LABELS: Record<Meal, string> = {
-  breakfast: 'Завтрак',
-  lunch: 'Обед',
-  dinner: 'Ужин',
-  snack: 'Перекус',
-}
-
-export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack']
