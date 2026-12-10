@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useNavigate } from 'react-router-dom'
+import ActionSheet from '../ui/ActionSheet'
+import { useLongPress } from '../hooks/useLongPress'
+import { softDeleteWorkout } from '../db/repos/workoutsRepo'
 import Page from '../components/Page'
 import EmptyState from '../components/EmptyState'
 import { BarChart, LineChart } from '../features/stats/Charts'
@@ -40,6 +44,8 @@ export default function StatsWorkoutScreen() {
   const [exerciseId, setExerciseId] = useState<string>('')
   const [openSession, setOpenSession] = useState<string | null>(null)
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
+  const [menuFor, setMenuFor] = useState<WorkoutSession | null>(null)
+  const navigate = useNavigate()
 
   const range = periodRange(period, today)
   const sessions = useLiveQuery(() => workoutsInRange(range), [range.from, range.to])
@@ -85,7 +91,8 @@ export default function StatsWorkoutScreen() {
   const daysInMonth = eachDate(monthRange.from, monthRange.to)
   const dayCells: (string | null)[] = [...Array(leading).fill(null), ...daysInMonth]
 
-  const dayList = selectedDay ? (monthSessions ?? []).filter((s) => s.date === selectedDay) : []
+  // Выбран день в календаре — список ниже показывает только его.
+  const shownList = selectedDay ? (monthSessions ?? []).filter((s) => s.date === selectedDay) : list
 
   return (
     <Page title="Статистика тренировок" action={<BackLink to="/workout">Назад</BackLink>}>
@@ -158,19 +165,11 @@ export default function StatsWorkoutScreen() {
           )}
         </div>
         {selectedDay && (
-          <div style={{ marginTop: 10 }}>
-            <div className={styles.muted}>
-              {formatDateRu(selectedDay)}: {dayList.length ? '' : 'тренировок не было'}
-            </div>
-            {dayList.map((s) => (
-              <SessionRow
-                key={s.id}
-                session={s}
-                open={openSession === s.id}
-                onToggle={() => setOpenSession(openSession === s.id ? null : s.id)}
-                catalog={catalog}
-              />
-            ))}
+          <div className={styles.muted} style={{ marginTop: 10 }}>
+            Выбран день: {formatDateRu(selectedDay)}.{' '}
+            <button type="button" className={styles.linkBtn} onClick={() => setSelectedDay(null)}>
+              Показать весь период
+            </button>
           </div>
         )}
       </Card>
@@ -284,24 +283,57 @@ export default function StatsWorkoutScreen() {
         )}
       </Card>
 
-      <Card title="Все тренировки за период">
-        {list.length === 0 ? (
+      <Card
+        title={
+          selectedDay ? `Тренировки за ${formatDateRu(selectedDay)}` : 'Все тренировки за период'
+        }
+      >
+        {shownList.length === 0 ? (
           <EmptyState
-            title="Тренировок пока нет"
-            description="За выбранный период завершённых тренировок не было."
+            title={selectedDay ? 'В этот день тренировок не было' : 'Тренировок пока нет'}
+            description={
+              selectedDay
+                ? 'Выберите другой день в календаре или покажите весь период.'
+                : 'За выбранный период сохранённых тренировок не было.'
+            }
           />
         ) : (
-          list.map((s) => (
-            <SessionRow
-              key={s.id}
-              session={s}
-              open={openSession === s.id}
-              onToggle={() => setOpenSession(openSession === s.id ? null : s.id)}
-              catalog={catalog}
-            />
-          ))
+          <>
+            <p className={styles.muted}>Зажмите тренировку, чтобы изменить или удалить.</p>
+            {shownList.map((s) => (
+              <SessionRow
+                key={s.id}
+                session={s}
+                open={openSession === s.id}
+                onToggle={() => setOpenSession(openSession === s.id ? null : s.id)}
+                onMenu={() => setMenuFor(s)}
+                catalog={catalog}
+              />
+            ))}
+          </>
         )}
       </Card>
+      {menuFor && (
+        <ActionSheet
+          title={`${formatDateRu(menuFor.date)} · ${summarizeWorkout(menuFor).dayName}`}
+          actions={[
+            {
+              label: 'Изменить',
+              onSelect: () => navigate('/workout', { state: { editWorkoutId: menuFor.id } }),
+            },
+            {
+              label: 'Удалить',
+              danger: true,
+              onSelect: () => {
+                if (window.confirm(`Удалить тренировку за ${formatDateRu(menuFor.date)}?`)) {
+                  void softDeleteWorkout(menuFor.id)
+                }
+              },
+            },
+          ]}
+          onClose={() => setMenuFor(null)}
+        />
+      )}
       <p className={styles.muted}>
         Период «Всё время» начинается с первой записи, «Месяц» — последние 30 дней.
       </p>
@@ -313,17 +345,25 @@ function SessionRow({
   session,
   open,
   onToggle,
+  onMenu,
   catalog,
 }: {
   session: WorkoutSession
   open: boolean
   onToggle: () => void
+  onMenu: () => void
   catalog: ReturnType<typeof combineExercises>
 }) {
   const sum = summarizeWorkout(session)
+  const press = useLongPress(onMenu, onToggle)
   return (
     <div>
-      <button type="button" className={styles.row} onClick={onToggle} aria-expanded={open}>
+      <button
+        type="button"
+        className={`${styles.row} ${styles.pressable}`}
+        aria-expanded={open}
+        {...press}
+      >
         <span>
           <span className={styles.rowMain}>
             {formatDateRu(session.date)} · {sum.dayName}

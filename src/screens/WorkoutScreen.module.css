@@ -7,31 +7,64 @@
 }
 
 .programName {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   font-size: 18px;
   font-weight: 700;
 }
 
-.dayBlock {
-  border-top: 1px solid var(--border);
+.hint {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
-.dayRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 12px 2px;
-  border: none;
-  background: transparent;
+.flash {
+  background: var(--accent-soft);
   color: var(--text);
-  font-size: 16px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+/* Дни программы */
+.dayList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dayButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.dayNext {
+.dayText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dayName {
+  font-size: 17px;
   font-weight: 700;
+}
+
+.daySub {
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
 .nextBadge {
@@ -42,294 +75,329 @@
   padding: 2px 8px;
   border-radius: 999px;
   margin-left: 8px;
+  vertical-align: 2px;
 }
 
 .chevron {
   color: var(--text-secondary);
+  font-size: 22px;
 }
 
-.dayPreview {
-  padding: 4px 0 12px;
+.sectionTitle {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.exerciseList {
+/* Записанные тренировки */
+.recentList {
   list-style: none;
   margin: 0 0 8px;
   padding: 0;
 }
 
-.exerciseLine {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 0;
-  font-size: 15px;
-}
-
-.planLine {
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-.sectionTitle {
-  margin: 0 0 10px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.recentList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .recentItem {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 15px;
+  align-items: center;
+  border-top: 1px solid var(--border);
 }
 
-.recentItem:last-child {
-  border-bottom: none;
+.recentMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 2px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recentDate {
+  font-weight: 600;
 }
 
 .recentName {
   color: var(--text-secondary);
-}
-
-/* Активная тренировка */
-.headerRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.timer {
-  font-size: 28px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.keepAwake {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   font-size: 14px;
-  color: var(--text-secondary);
 }
 
-.restBar {
-  padding: 14px;
-  border-radius: 14px;
-  text-align: center;
-  font-size: 22px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  margin-bottom: 12px;
+.pressable {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.restOver {
-  background: var(--danger);
-  color: #ffffff;
-}
-
-.exercises {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-/* Кнопки под списком упражнений: «Добавить» и «Завершить» не склеиваются */
-.exercises ~ button + button {
-  margin-top: 10px;
-}
-
-.exercise {
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--card);
-  overflow: hidden;
-}
-
-.skipped {
-  opacity: 0.55;
-}
-
-.exHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 14px 16px;
+.moreBtn {
+  flex: none;
+  width: 40px;
+  height: 40px;
   border: none;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.exName {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.exProgress {
-  color: var(--text-secondary);
-  font-size: 15px;
-}
-
-.exBody {
-  padding: 0 12px 12px;
-}
-
-.lastTime {
-  margin: 0 0 10px;
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-
-/* Подход: номер | кг | повторы | галочка в одну строку на телефоне */
-.setRow {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr) 52px;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.setDone {
-  background: var(--surface-2);
   border-radius: 10px;
-}
-
-.setIndex {
-  width: 22px;
-  text-align: center;
+  background: transparent;
   color: var(--text-secondary);
-  font-size: 14px;
-}
-
-.fieldGroup {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.stepBtn {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 48px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  border-radius: 12px;
-  font-size: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.setInput {
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  font: inherit;
-  font-size: 20px;
-  font-weight: 700;
-  min-height: 48px;
-  padding: 10px 2px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.setInput::placeholder {
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.doneBtn {
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text-secondary);
-  border-radius: 14px;
   font-size: 22px;
+  line-height: 1;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
-.doneBtnOn {
-  background: var(--success);
-  border-color: var(--success);
-  color: #ffffff;
+/* Редактор */
+.editorBar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
-.setMeta {
-  grid-column: 1 / -1;
+.barBtn {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.barSave {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.dateRow {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 2px;
-  font-size: 13px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
   color: var(--text-secondary);
 }
 
-.warmup {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.restActual {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.restInput {
-  width: 48px;
+.dateInput {
   font: inherit;
-  font-size: 14px;
-  padding: 4px 6px;
-  border-radius: 8px;
+  font-size: 16px;
+  padding: 8px 10px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
 }
 
-.removeBtn {
-  margin-left: auto;
+.exList {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exRowBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exDone {
+  border-color: color-mix(in srgb, var(--success) 60%, var(--border));
+}
+
+.exNum {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.exText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.exName {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.exPlan {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 0;
+}
+
+.exStatus {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.keepAwake {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 2px 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.deleteWorkout {
+  display: block;
+  margin: 18px auto 0;
   border: none;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 16px;
+  color: var(--danger);
+  font: inherit;
+  font-weight: 600;
+  padding: 10px;
   cursor: pointer;
-  padding: 4px 6px;
 }
 
-.exActions {
+/* Упражнение: подходы по одному в строке */
+.backBtn {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  padding: 4px 0 10px;
+  cursor: pointer;
+}
+
+.detailHead {
+  margin-bottom: 14px;
+}
+
+.position {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.detailName {
+  margin: 2px 0 4px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.setCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 16px;
+  padding: 10px 14px 14px;
+  margin-bottom: 12px;
+}
+
+.setWarm {
+  border-left-color: var(--warning);
+}
+
+.setFilled {
+  background: color-mix(in srgb, var(--success) 7%, var(--surface));
+}
+
+.setHead {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
 }
 
-.exActions > * {
-  flex: 1;
+.setLabel {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.setFields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.field input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.45;
+  font-weight: 500;
+}
+
+.field input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.prevHint {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.navRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.search {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  margin-bottom: 10px;
 }
 
 .pickerOverlay {

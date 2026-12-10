@@ -8,7 +8,12 @@ import {
   computeSessionStats,
   durationSec,
   e1rm,
+  finalizeSession,
   findLastSessionForDay,
+  isSetFilled,
+  removeSessionExercise,
+  sessionHasData,
+  updateSet,
   findLastSessionForExercise,
   formatDurationSec,
   prefillSet,
@@ -237,5 +242,58 @@ describe('buildSession: разминочные подходы', () => {
     expect(sets.map((x) => x.isWarmup)).toEqual([true, true, false, false])
     expect(sets.map((x) => x.restSecPlanned)).toEqual([60, 120, 150, 150])
     expect(s.exercises[0].plan?.warmupSets).toBe(2)
+  })
+})
+
+describe('запись без отдельного «старта»', () => {
+  const day = {
+    id: 'd',
+    name: 'День 2',
+    exercises: [{ id: 'pe', exerciseId: 'pullup', warmups: [{ restSec: 120 }], sets: 2, repsMin: 0, repsMax: 0, restSec: 150 }],
+  }
+
+  it('отдых подставляется из программы, для своего веса вес 0', () => {
+    const s = buildSession(undefined, day, () => 'Подтягивания', '2026-12-10', ISO, () => true)
+    const sets = s.exercises[0].sets
+    expect(sets.map((x) => x.restSecActual)).toEqual([120, 150, 150])
+    expect(sets.every((x) => x.weightKg === 0)).toBe(true)
+  })
+
+  it('пустая тренировка — сохранять нечего (вес 0 и отдых записью не считаются)', () => {
+    const s = buildSession(undefined, day, () => 'X', '2026-12-10', ISO, () => true)
+    expect(sessionHasData(s)).toBe(false)
+    expect(sessionHasData(buildSession(undefined, undefined, () => 'X'))).toBe(false)
+  })
+
+  it('finalizeSession оставляет только заполненные подходы и помечает их выполненными', () => {
+    let s = buildSession(undefined, day, () => 'X', '2026-12-10', ISO, () => true)
+    s = addExerciseToSession(s, 'bench', 'Жим')
+    const ex = s.exercises[0]
+    s = updateSet(s, ex.id, ex.sets[1].id, { reps: 10 })
+    expect(sessionHasData(s)).toBe(true)
+    const f = finalizeSession(s, '2026-12-10T12:00:00+03:00')
+    expect(f.finishedAt).toBe('2026-12-10T12:00:00+03:00')
+    expect(f.exercises).toHaveLength(1)
+    expect(f.exerciseIds).toEqual(['pullup'])
+    expect(f.exercises[0].sets).toHaveLength(1)
+    expect(f.exercises[0].sets[0]).toMatchObject({ index: 0, reps: 10, weightKg: 0, completedAt: '2026-12-10T12:00:00+03:00' })
+    expect(isSetFilled({ id: 'x', index: 0, isExtra: false, weightKg: 0, restSecActual: 90 })).toBe(false)
+  })
+
+  it('повторное сохранение не меняет время завершения и отметки подходов', () => {
+    const s = buildSession(undefined, day, () => 'X', '2026-12-10', ISO, () => true)
+    const ex = s.exercises[0]
+    const first = finalizeSession(updateSet(s, ex.id, ex.sets[0].id, { reps: 5 }), '2026-12-10T12:00:00+03:00')
+    const again = finalizeSession(first, '2026-12-11T09:00:00+03:00')
+    expect(again.finishedAt).toBe(first.finishedAt)
+    expect(again.exercises[0].sets[0].completedAt).toBe(first.exercises[0].sets[0].completedAt)
+  })
+
+  it('удаление упражнения обновляет exerciseIds', () => {
+    let s = buildSession(undefined, undefined, () => 'X')
+    s = addExerciseToSession(s, 'a', 'A')
+    s = addExerciseToSession(s, 'b', 'B')
+    s = removeSessionExercise(s, s.exercises[0].id)
+    expect(s.exerciseIds).toEqual(['b'])
   })
 })

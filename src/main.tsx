@@ -6,7 +6,7 @@ import UpdatePrompt from './features/pwa/UpdatePrompt'
 import { requestPersistentStorage } from './pwa/persist'
 import { applyTheme, getTheme } from './ui/theme'
 
-applyTheme(getTheme())
+applyTheme(getTheme(), false)
 
 void requestPersistentStorage()
 

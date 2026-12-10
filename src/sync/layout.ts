@@ -117,9 +117,15 @@ function workoutsSpec(period: string): FileSpec {
       return all.filter((w) => w.date.startsWith(monthPrefix(period)))
     },
     merge: async (remote) => {
+      // Сравниваем с локальной записью по id независимо от месяца: если тренировку
+      // перенесли на дату в другом месяце, старая копия из прежнего файла не должна
+      // перезаписать более новую.
       const all = await db.workouts.toArray()
-      const local = all.filter((w) => w.date.startsWith(monthPrefix(period)))
-      const merged = mergeRecords(local, remote as WorkoutSession[])
+      const byId = new Map(all.map((w) => [w.id, w]))
+      const merged = (remote as WorkoutSession[]).map((r) => {
+        const local = byId.get(r.id)
+        return local ? pickNewer(local, r) : r
+      })
       await db.workouts.bulkPut(merged)
     },
   }
