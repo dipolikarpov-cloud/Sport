@@ -6,6 +6,9 @@ import EmptyState from '../components/EmptyState'
 import { BarChart } from '../features/stats/Charts'
 import { BackLink, Card, PeriodToggle, Stat } from '../features/stats/StatsCommon'
 import styles from '../features/stats/Stats.module.css'
+import { PhaseLegend, PhasesCard, PhaseStrip } from '../features/stats/Phases'
+import { phaseByDate, phaseSegments } from '../domain/phases'
+import { countRu } from '../domain/plural'
 import { listGoals } from '../db/repos/nutritionGoalsRepo'
 import { firstFoodDate, foodEntriesInRange } from '../db/repos/statsRepo'
 import { goalForDate } from '../domain/nutrition'
@@ -39,10 +42,13 @@ export default function StatsNutritionScreen() {
   const split = macroSplitPct(avg.proteinG, avg.fatG, avg.carbsG)
 
   const hasAny = days.some((d) => d.hasData)
+  const phases = useMemo(() => phaseByDate(goals ?? [], dates), [goals, dates])
+  const segments = useMemo(() => phaseSegments(goals ?? [], start, today), [goals, start, today])
 
   return (
     <Page title="Статистика питания" action={<BackLink to="/nutrition">Назад</BackLink>}>
       <PeriodToggle value={period} onChange={setPeriod} />
+      <PhasesCard segments={segments} />
 
       {!hasAny ? (
         <Card>
@@ -53,7 +59,9 @@ export default function StatsNutritionScreen() {
         </Card>
       ) : (
         <>
-          <Card title={`Среднее в день (${avg.daysWithData} дн. с записями)`}>
+          <Card
+            title={`Среднее в день (${countRu(avg.daysWithData, 'день', 'дня', 'дней')} с записями)`}
+          >
             <div className={styles.grid}>
               <Stat
                 label="Ккал"
@@ -112,9 +120,13 @@ export default function StatsNutritionScreen() {
               refValue={goal?.targetKcal}
               ariaLabel="Калории по дням"
               onPick={(i) => navigate(`/nutrition?date=${days[i].date}`)}
+              below={<PhaseStrip modes={phases} />}
             />
+            {phases.some(Boolean) && <PhaseLegend />}
             <p className={styles.muted}>
-              {goal ? 'Пунктир — текущая норма. ' : ''}Тап по столбцу открывает день в дневнике.{' '}
+              {goal ? 'Пунктир — текущая норма. ' : ''}
+              {phases.some(Boolean) ? 'Цветная полоса — фаза питания в этот день. ' : ''}Тап по
+              столбцу открывает день в дневнике.{' '}
               {period === 'all' ? `С ${formatDateRu(start)}.` : ''}
             </p>
           </Card>
