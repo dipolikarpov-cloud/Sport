@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "_comment": "Готовые программы. ПУСТО: наполнить после обсуждения с Дмитрием. Формат см. 03-Модель-данных.md (Program).",
+  "_example": {
+    "id": "builtin:<slug>",
+    "source": "builtin",
+    "name": "<название программы>",
+    "description": "<для кого, сколько дней>",
+    "days": [
+      {
+        "id": "<dayId>",
+        "name": "День 1",
+        "exercises": [
+          { "id": "<id>", "exerciseId": "builtin:<slug>", "sets": 0, "repsMin": 0, "repsMax": 0, "restSec": 0 }
+        ]
+      }
+    ]
+  },
+  "programs": []
+}

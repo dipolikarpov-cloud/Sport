@@ -1,0 +1,37 @@
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 16px;
+  gap: 12px;
+}
+
+.badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.description {
+  margin: 0;
+  max-width: 320px;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.footer {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 16px;
+}

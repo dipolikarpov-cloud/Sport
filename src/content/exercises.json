@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "_comment": "Встроенный каталог упражнений. ПУСТО: наполнить после обсуждения с Дмитрием. Формат записи см. 03-Модель-данных.md (Exercise). id вида 'builtin:<slug>' не менять после релиза.",
+  "_example": {
+    "id": "builtin:<slug>",
+    "source": "builtin",
+    "name": "<название>",
+    "primaryMuscles": ["<muscleGroupId>"],
+    "secondaryMuscles": [],
+    "metric": "weight_reps",
+    "equipment": "<barbell|dumbbell|machine|cable|bodyweight>",
+    "description": "<описание техники>"
+  },
+  "exercises": []
+}

@@ -1,0 +1,148 @@
+import type { ReactNode } from 'react'
+import { HashRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import BodyScreen from './screens/BodyScreen'
+import WorkoutScreen from './screens/WorkoutScreen'
+import ProgramsScreen from './screens/ProgramsScreen'
+import NutritionScreen from './screens/NutritionScreen'
+import ProfileScreen from './screens/ProfileScreen'
+import styles from './App.module.css'
+
+function BodyIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="4.5" r="2.3" />
+      <path d="M12 7v6.5" />
+      <path d="M12 9.5 8.8 11.2" />
+      <path d="M12 9.5l3.2 1.7" />
+      <path d="M12 13.5l-2.3 6.3" />
+      <path d="M12 13.5l2.3 6.3" />
+    </svg>
+  )
+}
+
+function DumbbellIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 9.5v5" />
+      <path d="M6.5 7v10" />
+      <path d="M17.5 7v10" />
+      <path d="M20.5 9.5v5" />
+      <path d="M6.5 12h11" />
+    </svg>
+  )
+}
+
+function ListIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M9 6h11" />
+      <path d="M9 12h11" />
+      <path d="M9 18h11" />
+      <circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function PlateIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4" />
+    </svg>
+  )
+}
+
+function PersonIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5.5 20c.8-3.5 3.2-5.5 6.5-5.5s5.7 2 6.5 5.5" />
+    </svg>
+  )
+}
+
+interface TabItem {
+  to: string
+  label: string
+  icon: ReactNode
+}
+
+// Порядок вкладок закреплён: «Тренировка» — вторая.
+const TABS: TabItem[] = [
+  { to: '/body', label: 'Тело', icon: <BodyIcon /> },
+  { to: '/workout', label: 'Тренировка', icon: <DumbbellIcon /> },
+  { to: '/programs', label: 'Программы', icon: <ListIcon /> },
+  { to: '/nutrition', label: 'Питание', icon: <PlateIcon /> },
+  { to: '/profile', label: 'Профиль', icon: <PersonIcon /> },
+]
+
+function TabBar() {
+  return (
+    <nav className={styles.tabbar} aria-label="Основные разделы">
+      {TABS.map((tab) => (
+        <NavLink
+          key={tab.to}
+          to={tab.to}
+          className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab)}
+        >
+          <span className={styles.tabIcon}>{tab.icon}</span>
+          <span className={styles.tabLabel}>{tab.label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <div className={styles.app}>
+        <div className={styles.content}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/body" replace />} />
+            <Route path="/body" element={<BodyScreen />} />
+            <Route path="/workout" element={<WorkoutScreen />} />
+            <Route path="/programs" element={<ProgramsScreen />} />
+            <Route path="/nutrition" element={<NutritionScreen />} />
+            <Route path="/profile" element={<ProfileScreen />} />
+            <Route path="*" element={<Navigate to="/body" replace />} />
+          </Routes>
+        </div>
+        <TabBar />
+      </div>
+    </HashRouter>
+  )
+}

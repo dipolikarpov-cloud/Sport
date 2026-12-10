@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "_comment": "Коэффициенты питания. Значения СТАРТОВЫЕ, согласовать с Дмитрием (см. 06).",
+  "activityFactors": {
+    "sedentary": 1.2,
+    "light": 1.375,
+    "moderate": 1.55,
+    "high": 1.725,
+    "very_high": 1.9
+  },
+  "modeDelta": {
+    "cut": -0.15,
+    "maintain": 0,
+    "bulk": 0.1
+  },
+  "proteinGPerKg": {
+    "cut": 2.0,
+    "maintain": 1.7,
+    "bulk": 1.8
+  },
+  "fatGPerKg": 0.9,
+  "fatMinPctKcal": 0.2,
+  "kcalRounding": 10
+}

@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "_comment": "ЧЕРНОВИК справочника групп мышц (согласовать, см. 07). svgPathIds заполнить, когда будет финальная графика.",
+  "muscleGroups": [
+    {
+      "id": "chest",
+      "name": "Грудные",
+      "view": [
+        "front"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "front_delts",
+      "name": "Передние дельты",
+      "view": [
+        "front"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "side_delts",
+      "name": "Средние дельты",
+      "view": [
+        "front",
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "rear_delts",
+      "name": "Задние дельты",
+      "view": [
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "biceps",
+      "name": "Бицепс",
+      "view": [
+        "front"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "triceps",
+      "name": "Трицепс",
+      "view": [
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "forearms",
+      "name": "Предплечья",
+      "view": [
+        "front",
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "abs",
+      "name": "Пресс",
+      "view": [
+        "front"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "obliques",
+      "name": "Косые мышцы живота",
+      "view": [
+        "front"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "traps",
+      "name": "Трапеции",
+      "view": [
+        "back",
+        "front"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "lats",
+      "name": "Широчайшие",
+      "view": [
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "upper_back",
+      "name": "Середина спины",
+      "view": [
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "lower_back",
+      "name": "Поясница",
+      "view": [
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "glutes",
+      "name": "Ягодичные",
+      "view": [
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "quads",
+      "name": "Квадрицепсы",
+      "view": [
+        "front"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "hamstrings",
+      "name": "Бицепс бедра",
+      "view": [
+        "back"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "adductors",
+      "name": "Приводящие",
+      "view": [
+        "front"
+      ],
+      "svgPathIds": []
+    },
+    {
+      "id": "calves",
+      "name": "Икроножные",
+      "view": [
+        "back",
+        "front"
+      ],
+      "svgPathIds": []
+    }
+  ]
+}
