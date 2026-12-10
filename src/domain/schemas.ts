@@ -133,18 +133,21 @@ export const nutritionGoalSchema = z.object({
   ...base,
   effectiveFrom: dateStr,
   mode: z.enum(['cut', 'maintain', 'bulk']),
+  // Старые записи без поля читаются как «умеренная активность».
+  activityLevel: z.enum(['sedentary', 'light', 'moderate', 'high', 'very_high']).default('moderate'),
   maintenanceKcalManual: z.number().positive().optional(),
   targetKcal: z.number().nonnegative(),
   proteinG: z.number().nonnegative(),
   fatG: z.number().nonnegative(),
   carbsG: z.number().nonnegative(),
   method: z.enum(['manual_maintenance', 'formula']),
+  basedOnWeightKg: z.number().positive().optional(),
 })
 
 export const foodEntrySchema = z.object({
   ...base,
   date: dateStr,
-  meal: z.string().min(1),
+  meal: z.enum(['breakfast', 'lunch', 'dinner', 'snack']),
   name: z.string().min(1),
   grams: z.number().positive().optional(),
   kcal: z.number().nonnegative(),

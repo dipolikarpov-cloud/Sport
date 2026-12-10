@@ -3,11 +3,23 @@ import { nowIso } from './base'
 import {
   bodyMeasurementSchema,
   exerciseSchema,
+  foodEntrySchema,
+  myFoodSchema,
+  nutritionGoalSchema,
   profileSchema,
   programSchema,
   workoutSessionSchema,
 } from './schemas'
-import type { BodyMeasurement, Exercise, Profile, Program, WorkoutSession } from './types'
+import type {
+  BodyMeasurement,
+  Exercise,
+  FoodEntry,
+  MyFood,
+  NutritionGoal,
+  Profile,
+  Program,
+  WorkoutSession,
+} from './types'
 
 export const SCHEMA_VERSION = 1
 
@@ -19,6 +31,9 @@ export interface BackupData {
   customExercises: Exercise[]
   programs: Program[]
   workouts: WorkoutSession[]
+  nutritionGoals: NutritionGoal[]
+  foodEntries: FoodEntry[]
+  myFoods: MyFood[]
 }
 
 const backupSchema = z.object({
@@ -29,6 +44,10 @@ const backupSchema = z.object({
   customExercises: z.array(exerciseSchema).default([]),
   programs: z.array(programSchema).default([]),
   workouts: z.array(workoutSessionSchema).default([]),
+  // Поля питания появились на этапе 4: старые бэкапы без них читаются как пустые.
+  nutritionGoals: z.array(nutritionGoalSchema).default([]),
+  foodEntries: z.array(foodEntrySchema).default([]),
+  myFoods: z.array(myFoodSchema).default([]),
 })
 
 export function buildBackup(
@@ -37,6 +56,9 @@ export function buildBackup(
   customExercises: Exercise[],
   programs: Program[],
   workouts: WorkoutSession[],
+  nutritionGoals: NutritionGoal[] = [],
+  foodEntries: FoodEntry[] = [],
+  myFoods: MyFood[] = [],
 ): BackupData {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -46,6 +68,9 @@ export function buildBackup(
     customExercises,
     programs,
     workouts,
+    nutritionGoals,
+    foodEntries,
+    myFoods,
   }
 }
 

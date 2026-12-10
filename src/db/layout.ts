@@ -13,3 +13,12 @@ export function workoutPath(date: string): string {
   const [y, m] = date.split('-')
   return `workouts/${y}/${y}-${m}.json`
 }
+
+// Питание (03, п. 3): цели и «Мои продукты» — одним файлом; записи дня — по месяцам.
+export const NUTRITION_GOALS_PATH = 'nutrition/goals.json'
+export const NUTRITION_MY_FOODS_PATH = 'nutrition/my-foods.json'
+
+export function foodEntriesPath(date: string): string {
+  const [y, m] = date.split('-')
+  return `nutrition/entries/${y}/${y}-${m}.json`
+}

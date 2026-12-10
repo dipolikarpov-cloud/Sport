@@ -142,20 +142,25 @@ export interface WorkoutSession extends BaseRecord {
 
 export type NutritionMode = 'cut' | 'maintain' | 'bulk'
 
+export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'high' | 'very_high'
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+
 export interface NutritionGoal extends BaseRecord {
   effectiveFrom: string
   mode: NutritionMode
+  activityLevel: ActivityLevel
   maintenanceKcalManual?: number
   targetKcal: number
   proteinG: number
   fatG: number
   carbsG: number
   method: 'manual_maintenance' | 'formula'
+  basedOnWeightKg?: number // вес, по которому посчитана норма (для баннера «пересчитать»)
 }
 
 export interface FoodEntry extends BaseRecord {
   date: string
-  meal: 'breakfast' | 'lunch' | 'dinner' | 'snack' | string
+  meal: Meal
   name: string
   grams?: number
   kcal: number

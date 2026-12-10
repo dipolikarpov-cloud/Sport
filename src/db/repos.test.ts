@@ -120,6 +120,9 @@ describe('importExport', () => {
       customExercises: [],
       programs: [],
       workouts: [],
+      nutritionGoals: [],
+      foodEntries: [],
+      myFoods: [],
     })
     const all = await db.profile.toArray()
     expect(all).toHaveLength(1)

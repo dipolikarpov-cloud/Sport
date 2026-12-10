@@ -1,0 +1,75 @@
+.segmented {
+  display: flex;
+  gap: 8px;
+}
+
+.seg,
+.segActive {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segActive {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.card {
+  background: var(--surface-2);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 8px 0 16px;
+}
+
+.cardTitle {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.facts {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.muted {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.warn {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--warning);
+}
+
+.error {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.disclaimer {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}

@@ -39,3 +39,10 @@ export function isReasonableBirthDate(birthDate: string, today?: string): boolea
   const age = ageOn(birthDate, today)
   return Number.isFinite(age) && age >= MIN_AGE && age <= MAX_AGE
 }
+
+// Сдвиг даты "YYYY-MM-DD" на n дней (локальный календарь, без UTC-сдвигов).
+export function addDays(dateStr: string, n: number): string {
+  const d = parseLocalDate(dateStr)
+  d.setDate(d.getDate() + n)
+  return toLocalDateString(d)
+}
