@@ -77,8 +77,8 @@
 .summary {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
+  border-radius: 20px;
+  padding: 18px;
   margin-bottom: 16px;
 }
 
@@ -104,7 +104,7 @@
 }
 
 .track {
-  height: 10px;
+  height: 12px;
   border-radius: 6px;
   background: var(--surface-2);
   overflow: hidden;
@@ -138,8 +138,8 @@
 .meal {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 12px 14px;
+  border-radius: 20px;
+  padding: 14px 16px;
   margin-bottom: 12px;
 }
 
@@ -151,19 +151,21 @@
 
 .mealTitle {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .mealKcal {
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .addBtn {
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  width: 46px;
+  height: 46px;
+  border-radius: 23px;
   border: none;
   background: var(--accent);
   color: var(--accent-contrast);

@@ -1,7 +1,7 @@
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 16px;
   margin-bottom: 16px;
 }
@@ -148,7 +148,7 @@
 
 .exercise {
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--surface);
   overflow: hidden;
 }
@@ -171,7 +171,7 @@
 }
 
 .exName {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
 }
 
@@ -217,37 +217,41 @@
 }
 
 .stepBtn {
-  width: 32px;
-  height: 40px;
+  width: 40px;
+  height: 48px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
-  border-radius: 8px;
-  font-size: 16px;
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .setInput {
-  width: 64px;
+  width: 76px;
   font: inherit;
-  font-size: 16px;
-  padding: 9px 6px;
-  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  min-height: 48px;
+  padding: 10px 6px;
+  border-radius: 12px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .doneBtn {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text-secondary);
-  border-radius: 12px;
-  font-size: 20px;
+  border-radius: 14px;
+  font-size: 22px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
