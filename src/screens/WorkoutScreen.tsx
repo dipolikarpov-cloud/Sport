@@ -27,20 +27,41 @@ import {
   addExtraSet,
   bestStatsAcross,
   buildSession,
+  completeRoundsUpTo,
   computeSessionStats,
   exerciseHasData,
   finalizeSession,
   findLastSessionForDay,
+  isEntryFilled,
   isSetFilled,
   lastExerciseInSession,
+  markRound,
   performedSetsInOrder,
   removeSessionExercise,
   removeSet,
   replaceSessionExercise,
   sessionHasData,
+  setExerciseInterval,
+  setIntervalWeight,
   updateSet,
 } from '../domain/workouts'
-import type { PerformedSet, Program, SessionExercise, WorkoutSession } from '../domain/types'
+import type {
+  IntervalPlan,
+  PerformedSet,
+  Program,
+  SessionExercise,
+  WorkoutSession,
+} from '../domain/types'
+import { DEFAULT_INTERVAL, roundsCount } from '../domain/intervals'
+import type { IntervalState } from '../domain/intervals'
+import { IntervalBody, IntervalMiniBar, ModeSwitch } from '../features/workout/IntervalExercise'
+import {
+  pauseTimer,
+  resumeTimer,
+  startTimer,
+  useIntervalTicker,
+} from '../features/workout/intervalTimer'
+import type { IntervalTimer } from '../features/workout/intervalTimer'
 import { useLongPress } from '../hooks/useLongPress'
 import { useWakeLock } from '../hooks/useWakeLock'
 import ExerciseEditor from '../features/exercises/ExerciseEditor'
@@ -445,6 +466,16 @@ function WorkoutEditor({
     null | { mode: 'add' } | { mode: 'replace'; sessionExerciseId: string }
   >(null)
 
+  const [timerRaw, setTimer] = useState<IntervalTimer | null>(null)
+  const timerEx = timerRaw
+    ? session.exercises.find((e) => e.id === timerRaw.sessionExerciseId)
+    : undefined
+  const timer = timerEx?.interval ? timerRaw : null
+  const { state: timerState, nowMs } = useIntervalTicker(timer, (exId, count, at) =>
+    mutate((cur) => completeRoundsUpTo(cur, exId, count, at)),
+  )
+  useWakeLock(!!timer && timer.pausedMs == null)
+
   const others = completedWorkouts.filter((w) => w.id !== session.id)
   const openIndex = session.exercises.findIndex((e) => e.id === openId)
   const openEx = openIndex >= 0 ? session.exercises[openIndex] : undefined
@@ -486,6 +517,12 @@ function WorkoutEditor({
           exercise={openEx}
           position={`${openIndex + 1} из ${session.exercises.length}`}
           lastSession={others.find((w) => lastExerciseInSession(w, openEx.exerciseId))}
+          bodyweight={isBodyweight(openEx.exerciseId)}
+          timer={timer && timer.sessionExerciseId === openEx.id ? timer : null}
+          timerState={timer && timer.sessionExerciseId === openEx.id ? timerState : null}
+          nowMs={nowMs}
+          setTimer={setTimer}
+          otherTimerRunning={!!timer && timer.sessionExerciseId !== openEx.id}
           mutate={mutate}
           onBack={() => setOpenId(null)}
           onPrev={openIndex > 0 ? () => setOpenId(session.exercises[openIndex - 1].id) : undefined}
@@ -516,6 +553,16 @@ function WorkoutEditor({
           }}
         />
       </label>
+
+      {timer && timerEx?.interval && timerState && (
+        <IntervalMiniBar
+          name={timerEx.exerciseNameSnapshot}
+          state={timerState}
+          plan={timer.plan}
+          paused={timer.pausedMs != null}
+          onOpen={() => setOpenId(timerEx.id)}
+        />
+      )}
 
       {session.exercises.length === 0 && (
         <EmptyState title="Упражнений пока нет" description="Добавьте первое упражнение." />
@@ -590,9 +637,14 @@ function ExerciseRow({
   onMenu: () => void
 }) {
   const press = useLongPress(onMenu, onOpen)
-  const filled = exercise.sets.filter(isSetFilled).length
+  const filled = exercise.sets.filter((s) => isEntryFilled(exercise, s)).length
   const total = exercise.sets.length
-  const status = filled === 0 ? `${total} подх.` : `${filled} из ${total}`
+  const status =
+    filled === 0
+      ? exercise.interval
+        ? roundsCount(total)
+        : `${total} подх.`
+      : `${filled} из ${total}`
   return (
     <li className={styles.exItem}>
       <button
@@ -603,7 +655,9 @@ function ExerciseRow({
         <span className={styles.exNum}>{index + 1}</span>
         <span className={styles.exText}>
           <span className={styles.exName}>{exercise.exerciseNameSnapshot}</span>
-          {exercise.plan && <span className={styles.exPlan}>{formatPlan(exercise.plan)}</span>}
+          {(exercise.plan || exercise.interval) && (
+            <span className={styles.exPlan}>{planText(exercise)}</span>
+          )}
         </span>
         <span className={styles.exStatus}>{status}</span>
       </button>
@@ -615,6 +669,12 @@ function ExerciseDetail({
   exercise,
   position,
   lastSession,
+  bodyweight,
+  timer,
+  timerState,
+  nowMs,
+  setTimer,
+  otherTimerRunning,
   mutate,
   onBack,
   onPrev,
@@ -623,6 +683,12 @@ function ExerciseDetail({
   exercise: SessionExercise
   position: string
   lastSession: WorkoutSession | undefined
+  bodyweight: boolean
+  timer: IntervalTimer | null
+  timerState: IntervalState | null
+  nowMs: number
+  setTimer: (t: IntervalTimer | null) => void
+  otherTimerRunning: boolean
   mutate: (fn: (s: WorkoutSession) => WorkoutSession) => void
   onBack: () => void
   onPrev?: () => void
@@ -650,39 +716,94 @@ function ExerciseDetail({
       <div className={styles.detailHead}>
         <span className={styles.position}>Упражнение {position}</span>
         <h2 className={styles.detailName}>{exercise.exerciseNameSnapshot}</h2>
-        {exercise.plan && <p className={styles.exPlan}>{formatPlan(exercise.plan)}</p>}
+        {(exercise.plan || exercise.interval) && (
+          <p className={styles.exPlan}>{planText(exercise)}</p>
+        )}
         {lastSession && (
           <p className={styles.exPlan}>
-            В прошлый раз ({formatDateRu(lastSession.date)}): {formatSets(lastSets)}
+            В прошлый раз ({formatDateRu(lastSession.date)}):{' '}
+            {lastEx?.interval ? formatIntervalResult(lastEx) : formatSets(lastSets)}
           </p>
         )}
       </div>
 
-      {labelled.map(({ set, n, prev }) => (
-        <SetCard
-          key={set.id}
-          set={set}
-          label={
-            set.isWarmup
-              ? `Разминочный подход${warmTotal > 1 ? ` ${n}` : ''}`
-              : `Рабочий подход ${n}`
-          }
-          prev={prev}
-          inputRef={(el) => {
-            focusRefs.current[set.id] = el
-          }}
-          onChange={(patch) => mutate((cur) => updateSet(cur, exercise.id, set.id, patch))}
-          onMenu={() => setMenuFor(set)}
-        />
-      ))}
+      <ModeSwitch
+        interval={!!exercise.interval}
+        onChange={(toInterval) => {
+          const hasData = exerciseHasData(exercise)
+          if (
+            hasData &&
+            !window.confirm(
+              toInterval
+                ? 'Перевести в интервалы? Вписанные подходы пропадут.'
+                : 'Перевести в подходы? Выполненные раунды станут подходами.',
+            )
+          )
+            return
+          if (!toInterval && timer) setTimer(null)
+          const plan: IntervalPlan | undefined = toInterval ? { ...DEFAULT_INTERVAL } : undefined
+          mutate((cur) => setExerciseInterval(cur, exercise.id, plan, bodyweight))
+        }}
+      />
 
-      <Button
-        full
-        variant="secondary"
-        onClick={() => mutate((cur) => addExtraSet(cur, exercise.id))}
-      >
-        + Подход
-      </Button>
+      {exercise.interval ? (
+        <IntervalBody
+          key={`${exercise.id}-${exercise.sets.length}`}
+          exercise={exercise}
+          bodyweight={bodyweight}
+          timer={timer}
+          state={timerState}
+          nowMs={nowMs}
+          onPlanChange={(plan) => {
+            if (timer) setTimer(null)
+            mutate((cur) => setExerciseInterval(cur, exercise.id, plan, bodyweight))
+          }}
+          onWeightChange={(kg) => mutate((cur) => setIntervalWeight(cur, exercise.id, kg))}
+          onStart={() => {
+            if (
+              otherTimerRunning &&
+              !window.confirm('Идёт таймер другого упражнения. Остановить его и запустить этот?')
+            )
+              return
+            setTimer(startTimer(exercise.id, exercise.interval as IntervalPlan))
+          }}
+          onPause={() => timer && setTimer(pauseTimer(timer))}
+          onResume={() => timer && setTimer(resumeTimer(timer))}
+          onReset={() => setTimer(null)}
+          onToggleRound={(set, done) => mutate((cur) => markRound(cur, exercise.id, set.id, done))}
+          onRoundReps={(set, reps) =>
+            mutate((cur) => updateSet(cur, exercise.id, set.id, { reps }))
+          }
+        />
+      ) : (
+        <>
+          {labelled.map(({ set, n, prev }) => (
+            <SetCard
+              key={set.id}
+              set={set}
+              label={
+                set.isWarmup
+                  ? `Разминочный подход${warmTotal > 1 ? ` ${n}` : ''}`
+                  : `Рабочий подход ${n}`
+              }
+              prev={prev}
+              inputRef={(el) => {
+                focusRefs.current[set.id] = el
+              }}
+              onChange={(patch) => mutate((cur) => updateSet(cur, exercise.id, set.id, patch))}
+              onMenu={() => setMenuFor(set)}
+            />
+          ))}
+
+          <Button
+            full
+            variant="secondary"
+            onClick={() => mutate((cur) => addExtraSet(cur, exercise.id))}
+          >
+            + Подход
+          </Button>
+        </>
+      )}
 
       <div className={styles.navRow}>
         <Button variant="secondary" disabled={!onPrev} onClick={onPrev}>
@@ -822,6 +943,27 @@ function SetCard({
       )}
     </div>
   )
+}
+
+function planText(ex: SessionExercise): string {
+  if (ex.interval)
+    return formatPlan({ sets: 0, repsMin: 0, repsMax: 0, restSec: 0, interval: ex.interval })
+  return ex.plan ? formatPlan(ex.plan) : ''
+}
+
+// «8 раундов по 30 с, 16 кг, 64 повт.»
+function formatIntervalResult(ex: SessionExercise): string {
+  const done = ex.sets.filter(
+    (s) => s.completedAt && ((s.durationSec ?? 0) > 0 || (s.reps ?? 0) > 0),
+  )
+  if (done.length === 0) return '—'
+  const work = ex.interval?.workSec ?? done[0].durationSec ?? 0
+  const weight = done.find((s) => (s.weightKg ?? 0) > 0)?.weightKg
+  const reps = done.reduce((sum, s) => sum + (s.reps ?? 0), 0)
+  let text = `${roundsCount(done.length)} по ${work} с`
+  if (weight) text += `, ${numStr(weight)} кг`
+  if (reps > 0) text += `, ${reps} повт.`
+  return text
 }
 
 function formatSets(sets: PerformedSet[]): string {

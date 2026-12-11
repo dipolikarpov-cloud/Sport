@@ -68,6 +68,13 @@ export interface ProgramWarmup {
   restSec: number
 }
 
+// Интервальный режим: раунды «работа / отдых» (например, 30 с / 30 с × 10 = 10 мин).
+export interface IntervalPlan {
+  workSec: number
+  restSec: number
+  rounds: number
+}
+
 export interface ProgramExercise {
   id: string
   exerciseId: string
@@ -78,6 +85,7 @@ export interface ProgramExercise {
   restSec: number
   targetWeightKg?: number
   durationSec?: number
+  interval?: IntervalPlan // есть = упражнение интервальное (подходы не используются)
   note?: string
 }
 
@@ -131,6 +139,7 @@ export interface SessionExercise {
     restSec: number
     targetWeightKg?: number
   }
+  interval?: IntervalPlan // есть = интервальное: sets — раунды, durationSec — время работы
   sets: PerformedSet[]
   skipped?: boolean
   replacedExerciseId?: string

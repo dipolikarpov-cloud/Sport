@@ -10,6 +10,8 @@ import type { Program, ProgramExercise } from '../../domain/types'
 import Button from '../../ui/Button'
 import Field from '../../ui/Field'
 import ExerciseEditor from '../exercises/ExerciseEditor'
+import { IntervalFields, ModeSwitch } from '../workout/IntervalExercise'
+import { DEFAULT_INTERVAL } from '../../domain/intervals'
 import styles from './ProgramEditor.module.css'
 
 const REST_QUICK = [60, 90, 120, 180]
@@ -44,7 +46,12 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
       ...d,
       days: d.days.map((day) =>
         day.id === dayId
-          ? { ...day, exercises: day.exercises.map((ex) => (ex.id === exerciseId ? { ...ex, ...patch } : ex)) }
+          ? {
+              ...day,
+              exercises: day.exercises.map((ex) =>
+                ex.id === exerciseId ? { ...ex, ...patch } : ex,
+              ),
+            }
           : day,
       ),
     }))
@@ -73,7 +80,9 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
     setDraft((d) => ({
       ...d,
       days: d.days.map((day) =>
-        day.id === dayId ? { ...day, exercises: [...day.exercises, newProgramExercise(exerciseId)] } : day,
+        day.id === dayId
+          ? { ...day, exercises: [...day.exercises, newProgramExercise(exerciseId)] }
+          : day,
       ),
     }))
   }
@@ -82,7 +91,9 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
     setDraft((d) => ({
       ...d,
       days: d.days.map((day) =>
-        day.id === dayId ? { ...day, exercises: day.exercises.filter((ex) => ex.id !== exerciseId) } : day,
+        day.id === dayId
+          ? { ...day, exercises: day.exercises.filter((ex) => ex.id !== exerciseId) }
+          : day,
       ),
     }))
   }
@@ -156,7 +167,11 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
               <button type="button" disabled={di === 0} onClick={() => moveDay(di, -1)}>
                 ↑
               </button>
-              <button type="button" disabled={di === draft.days.length - 1} onClick={() => moveDay(di, 1)}>
+              <button
+                type="button"
+                disabled={di === draft.days.length - 1}
+                onClick={() => moveDay(di, 1)}
+              >
                 ↓
               </button>
             </div>
@@ -166,7 +181,12 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
               onChange={(e) => renameDay(day.id, e.target.value)}
               aria-label="Название дня"
             />
-            <button type="button" className={styles.remove} onClick={() => removeDay(day.id)} aria-label="Удалить день">
+            <button
+              type="button"
+              className={styles.remove}
+              onClick={() => removeDay(day.id)}
+              aria-label="Удалить день"
+            >
               ✕
             </button>
           </div>
@@ -176,7 +196,11 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
               <li key={ex.id} className={styles.exercise}>
                 <div className={styles.exHeader}>
                   <span className={styles.exName}>{exerciseName(catalog, ex.exerciseId)}</span>
-                  <button type="button" disabled={ei === 0} onClick={() => moveExercise(day.id, ei, -1)}>
+                  <button
+                    type="button"
+                    disabled={ei === 0}
+                    onClick={() => moveExercise(day.id, ei, -1)}
+                  >
                     ↑
                   </button>
                   <button
@@ -186,84 +210,131 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
                   >
                     ↓
                   </button>
-                  <button type="button" className={styles.remove} onClick={() => removeExercise(day.id, ex.id)}>
+                  <button
+                    type="button"
+                    className={styles.remove}
+                    onClick={() => removeExercise(day.id, ex.id)}
+                  >
                     ✕
                   </button>
                 </div>
 
-                <div className={styles.grid}>
-                  <label className={styles.mini}>
-                    Разминка
-                    <input
-                      className="formControl"
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      value={ex.warmups?.length ?? 0}
-                      onChange={(e) => {
-                        const n = Math.max(0, Math.min(10, parseInt(e.target.value, 10) || 0))
-                        const cur = ex.warmups ?? []
-                        const warmups = Array.from({ length: n }, (_, i) => cur[i] ?? { restSec: ex.restSec })
-                        patchExercise(day.id, ex.id, { warmups: n > 0 ? warmups : undefined })
-                      }}
-                    />
-                  </label>
-                  <label className={styles.mini}>
-                    Рабочие
-                    <input
-                      className="formControl"
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      value={ex.sets}
-                      onChange={(e) => patchExercise(day.id, ex.id, { sets: parseInt(e.target.value, 10) || 0 })}
-                    />
-                  </label>
-                  <label className={styles.mini}>
-                    Повторы от
-                    <input
-                      className="formControl"
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      value={ex.repsMin}
-                      onChange={(e) => patchExercise(day.id, ex.id, { repsMin: parseInt(e.target.value, 10) || 0 })}
-                    />
-                  </label>
-                  <label className={styles.mini}>
-                    до
-                    <input
-                      className="formControl"
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      value={ex.repsMax}
-                      onChange={(e) => patchExercise(day.id, ex.id, { repsMax: parseInt(e.target.value, 10) || 0 })}
-                    />
-                  </label>
-                </div>
+                <ModeSwitch
+                  interval={!!ex.interval}
+                  onChange={(toInterval) =>
+                    patchExercise(
+                      day.id,
+                      ex.id,
+                      toInterval
+                        ? { interval: { ...DEFAULT_INTERVAL }, warmups: undefined }
+                        : { interval: undefined },
+                    )
+                  }
+                />
 
-                <div className={styles.restRow}>
-                  <span className={styles.restLabel}>Отдых, с</span>
-                  {REST_QUICK.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      className={ex.restSec === s ? `${styles.quick} ${styles.quickOn}` : styles.quick}
-                      onClick={() => patchExercise(day.id, ex.id, { restSec: s })}
-                    >
-                      {s < 60 ? s : `${Math.round(s / 60)}:00`}
-                    </button>
-                  ))}
-                  <input
-                    className={styles.restInput}
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    value={ex.restSec}
-                    onChange={(e) => patchExercise(day.id, ex.id, { restSec: parseInt(e.target.value, 10) || 0 })}
+                {ex.interval ? (
+                  <IntervalFields
+                    value={ex.interval}
+                    onChange={(interval) => patchExercise(day.id, ex.id, { interval })}
                   />
-                </div>
+                ) : (
+                  <>
+                    <div className={styles.grid}>
+                      <label className={styles.mini}>
+                        Разминка
+                        <input
+                          className="formControl"
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          value={ex.warmups?.length ?? 0}
+                          onChange={(e) => {
+                            const n = Math.max(0, Math.min(10, parseInt(e.target.value, 10) || 0))
+                            const cur = ex.warmups ?? []
+                            const warmups = Array.from(
+                              { length: n },
+                              (_, i) => cur[i] ?? { restSec: ex.restSec },
+                            )
+                            patchExercise(day.id, ex.id, { warmups: n > 0 ? warmups : undefined })
+                          }}
+                        />
+                      </label>
+                      <label className={styles.mini}>
+                        Рабочие
+                        <input
+                          className="formControl"
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          value={ex.sets}
+                          onChange={(e) =>
+                            patchExercise(day.id, ex.id, {
+                              sets: parseInt(e.target.value, 10) || 0,
+                            })
+                          }
+                        />
+                      </label>
+                      <label className={styles.mini}>
+                        Повторы от
+                        <input
+                          className="formControl"
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          value={ex.repsMin}
+                          onChange={(e) =>
+                            patchExercise(day.id, ex.id, {
+                              repsMin: parseInt(e.target.value, 10) || 0,
+                            })
+                          }
+                        />
+                      </label>
+                      <label className={styles.mini}>
+                        до
+                        <input
+                          className="formControl"
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          value={ex.repsMax}
+                          onChange={(e) =>
+                            patchExercise(day.id, ex.id, {
+                              repsMax: parseInt(e.target.value, 10) || 0,
+                            })
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className={styles.restRow}>
+                      <span className={styles.restLabel}>Отдых, с</span>
+                      {REST_QUICK.map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          className={
+                            ex.restSec === s ? `${styles.quick} ${styles.quickOn}` : styles.quick
+                          }
+                          onClick={() => patchExercise(day.id, ex.id, { restSec: s })}
+                        >
+                          {s < 60 ? s : `${Math.round(s / 60)}:00`}
+                        </button>
+                      ))}
+                      <input
+                        className={styles.restInput}
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        value={ex.restSec}
+                        onChange={(e) =>
+                          patchExercise(day.id, ex.id, {
+                            restSec: parseInt(e.target.value, 10) || 0,
+                          })
+                        }
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div className={styles.grid}>
                   <label className={styles.mini}>
@@ -274,7 +345,9 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
                       value={ex.targetWeightKg ?? ''}
                       placeholder="—"
                       onChange={(e) =>
-                        patchExercise(day.id, ex.id, { targetWeightKg: parseDecimalInput(e.target.value) ?? undefined })
+                        patchExercise(day.id, ex.id, {
+                          targetWeightKg: parseDecimalInput(e.target.value) ?? undefined,
+                        })
                       }
                     />
                   </label>
@@ -284,7 +357,9 @@ export default function ProgramEditor({ initial, onSaved, onClose }: ProgramEdit
                       className="formControl"
                       value={ex.note ?? ''}
                       placeholder="—"
-                      onChange={(e) => patchExercise(day.id, ex.id, { note: e.target.value || undefined })}
+                      onChange={(e) =>
+                        patchExercise(day.id, ex.id, { note: e.target.value || undefined })
+                      }
                     />
                   </label>
                 </div>

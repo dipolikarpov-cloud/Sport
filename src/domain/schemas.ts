@@ -50,6 +50,12 @@ export const exerciseSchema = z.object({
   archived: z.boolean().optional(),
 })
 
+export const intervalPlanSchema = z.object({
+  workSec: z.number().int().positive(),
+  restSec: z.number().int().nonnegative(),
+  rounds: z.number().int().positive(),
+})
+
 export const programExerciseSchema = z
   .object({
     id: z.string().min(1),
@@ -61,6 +67,7 @@ export const programExerciseSchema = z
     restSec: z.number().int().nonnegative(),
     targetWeightKg: z.number().positive().optional(),
     durationSec: z.number().int().nonnegative().optional(),
+    interval: intervalPlanSchema.optional(),
     note: z.string().optional(),
   })
   .refine((e) => e.repsMin <= e.repsMax, {
@@ -112,6 +119,7 @@ export const sessionExerciseSchema = z.object({
       targetWeightKg: z.number().positive().optional(),
     })
     .optional(),
+  interval: intervalPlanSchema.optional(),
   sets: z.array(performedSetSchema),
   skipped: z.boolean().optional(),
   replacedExerciseId: z.string().optional(),
