@@ -1,5 +1,6 @@
 import { getDeviceId, newId, nowIso } from './base'
-import type { BuiltinProgram, Program, ProgramDay, ProgramExercise } from './types'
+import { formatInterval } from './intervals'
+import type { BuiltinProgram, IntervalPlan, Program, ProgramDay, ProgramExercise } from './types'
 
 // Новая пустая своя программа (ещё не сохранена).
 export function emptyProgram(): Program {
@@ -58,7 +59,9 @@ export function formatPlan(p: {
   repsMin: number
   repsMax: number
   restSec: number
+  interval?: IntervalPlan
 }): string {
+  if (p.interval) return formatInterval(p.interval)
   const warm = p.warmups?.length ?? p.warmupSets ?? 0
   let text = warm > 0 ? `${warm} разм. + ${p.sets} раб.` : `${p.sets} подх.`
   if (p.repsMax > 0) text += ` × ${p.repsMin === p.repsMax ? p.repsMin : `${p.repsMin}–${p.repsMax}`}`

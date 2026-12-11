@@ -1,6 +1,7 @@
 import { getDeviceId, newId, nowIso } from './base'
 import { todayLocalDate } from './date'
 import type {
+  IntervalPlan,
   PerformedSet,
   Program,
   ProgramDay,
@@ -45,6 +46,22 @@ function sessionExerciseFromPlan(
   exerciseName: (id: string) => string,
   bodyweight = false,
 ): SessionExercise {
+  if (pe.interval) {
+    return {
+      id: newId(),
+      exerciseId: pe.exerciseId,
+      exerciseNameSnapshot: exerciseName(pe.exerciseId),
+      plan: {
+        sets: pe.interval.rounds,
+        repsMin: 0,
+        repsMax: 0,
+        restSec: pe.interval.restSec,
+        targetWeightKg: pe.targetWeightKg,
+      },
+      interval: { ...pe.interval },
+      sets: intervalRounds(pe.interval, [], bodyweight ? 0 : pe.targetWeightKg),
+    }
+  }
   const warmups = pe.warmups ?? []
   const base = (index: number, restSec: number): PerformedSet => ({
     ...newPlannedSet(index),
@@ -75,6 +92,122 @@ function newPlannedSet(index: number): PerformedSet {
   return { id: newId(), index, isExtra: false, isWarmup: false }
 }
 
+// Раунды интервального упражнения: существующие сохраняются по порядку, лишние отбрасываются.
+function intervalRounds(
+  plan: IntervalPlan,
+  existing: PerformedSet[],
+  weightKg?: number,
+): PerformedSet[] {
+  return Array.from({ length: plan.rounds }, (_, i) => {
+    const cur = existing[i]
+    const set: PerformedSet = cur
+      ? { ...cur, index: i, isWarmup: false }
+      : { ...newPlannedSet(i), ...(weightKg != null ? { weightKg } : {}) }
+    set.restSecPlanned = i < plan.rounds - 1 ? plan.restSec : 0
+    set.restSecActual = undefined
+    return set
+  })
+}
+
+// Перевести упражнение в интервальный режим / поменять параметры интервалов
+// (plan = undefined — обратно в подходы). Вписанные раунды сохраняются по номеру.
+export function setExerciseInterval(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+  plan: IntervalPlan | undefined,
+  bodyweight = false,
+): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => {
+    if (!plan) {
+      const restSec = ex.interval?.restSec || 120
+      const kept = ex.sets.filter((s) => isEntryFilled(ex, s))
+      const sets = (
+        kept.length > 0 ? kept : Array.from({ length: 3 }, (_, i) => newPlannedSet(i))
+      ).map((s, i): PerformedSet => ({
+        ...s,
+        index: i,
+        restSecPlanned: restSec,
+        restSecActual: restSec,
+        ...(bodyweight && s.weightKg == null ? { weightKg: 0 } : {}),
+      }))
+      return {
+        ...ex,
+        interval: undefined,
+        plan: { sets: sets.length, repsMin: 0, repsMax: 0, restSec },
+        sets,
+      }
+    }
+    const fromIntervals = !!ex.interval
+    const existing = fromIntervals ? ex.sets : []
+    const weight = ex.sets.find((s) => s.weightKg != null)?.weightKg ?? (bodyweight ? 0 : undefined)
+    return {
+      ...ex,
+      interval: { ...plan },
+      plan: {
+        sets: plan.rounds,
+        repsMin: 0,
+        repsMax: 0,
+        restSec: plan.restSec,
+        targetWeightKg: ex.plan?.targetWeightKg,
+      },
+      sets: intervalRounds(plan, existing, weight),
+    }
+  })
+}
+
+// Отметить раунд выполненным (время работы = durationSec) или снять отметку.
+export function markRound(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+  setId: string,
+  done: boolean,
+  completedAt = nowIso(),
+): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => ({
+    ...ex,
+    sets: ex.sets.map((s) =>
+      s.id !== setId
+        ? s
+        : done
+          ? { ...s, durationSec: ex.interval?.workSec ?? s.durationSec, completedAt }
+          : { ...s, durationSec: undefined, completedAt: undefined },
+    ),
+  }))
+}
+
+// Таймер: отметить первые n раундов выполненными (уже отмеченные не трогаются).
+export function completeRoundsUpTo(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+  count: number,
+  completedAtFor: (roundIndex: number) => string,
+): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => ({
+    ...ex,
+    sets: ex.sets.map((s, i) =>
+      i < count && !(s.durationSec ?? 0)
+        ? {
+            ...s,
+            durationSec: ex.interval?.workSec,
+            completedAt: s.completedAt ?? completedAtFor(i),
+          }
+        : s,
+    ),
+  }))
+}
+
+// Вес на все раунды сразу (гиря одна на всё упражнение).
+export function setIntervalWeight(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+  weightKg: number | undefined,
+): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => ({
+    ...ex,
+    sets: ex.sets.map((s) => ({ ...s, weightKg })),
+  }))
+}
+
 // ---- Мутации (чистые, возвращают новую сессию) ----
 
 function withExerciseIds(session: WorkoutSession): WorkoutSession {
@@ -95,7 +228,13 @@ export function addExerciseToSession(
   session: WorkoutSession,
   exerciseId: string,
   name: string,
-  plan?: { sets: number; repsMin: number; repsMax: number; restSec: number; targetWeightKg?: number },
+  plan?: {
+    sets: number
+    repsMin: number
+    repsMax: number
+    restSec: number
+    targetWeightKg?: number
+  },
   bodyweight = false,
 ): WorkoutSession {
   const restSec = plan?.restSec ?? 120
@@ -186,7 +325,10 @@ export function addExtraSet(session: WorkoutSession, sessionExerciseId: string):
   })
 }
 
-export function removeSessionExercise(session: WorkoutSession, sessionExerciseId: string): WorkoutSession {
+export function removeSessionExercise(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+): WorkoutSession {
   return withExerciseIds({
     ...session,
     exercises: session.exercises.filter((e) => e.id !== sessionExerciseId),
@@ -201,8 +343,15 @@ export function isSetFilled(s: PerformedSet): boolean {
   return (s.reps ?? 0) > 0 || (s.weightKg ?? 0) > 0 || (s.durationSec ?? 0) > 0
 }
 
+// В интервальном упражнении вес задаётся на всё упражнение, поэтому раунд
+// считается записанным только по времени работы или повторениям.
+export function isEntryFilled(ex: SessionExercise, s: PerformedSet): boolean {
+  if (ex.interval) return (s.durationSec ?? 0) > 0 || (s.reps ?? 0) > 0
+  return isSetFilled(s)
+}
+
 export function exerciseHasData(ex: SessionExercise): boolean {
-  return ex.sets.some(isSetFilled)
+  return ex.sets.some((s) => isEntryFilled(ex, s))
 }
 
 export function sessionHasData(session: WorkoutSession): boolean {
@@ -217,19 +366,21 @@ export function finalizeSession(session: WorkoutSession, finishedAt = nowIso()):
       ...ex,
       skipped: false,
       sets: ex.sets
-        .filter(isSetFilled)
+        .filter((s) => isEntryFilled(ex, s))
         .map((s, i) => ({ ...s, index: i, completedAt: s.completedAt ?? finishedAt })),
     }))
     .filter((ex) => ex.sets.length > 0)
   return withExerciseIds({ ...session, exercises, finishedAt: session.finishedAt ?? finishedAt })
 }
 
-export function removeSet(session: WorkoutSession, sessionExerciseId: string, setId: string): WorkoutSession {
+export function removeSet(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+  setId: string,
+): WorkoutSession {
   return mapExercise(session, sessionExerciseId, (ex) => ({
     ...ex,
-    sets: ex.sets
-      .filter((s) => s.id !== setId)
-      .map((s, i) => ({ ...s, index: i })),
+    sets: ex.sets.filter((s) => s.id !== setId).map((s, i) => ({ ...s, index: i })),
   }))
 }
 
@@ -268,7 +419,9 @@ export function restRemainingSec(lastCompletedAt: string, restSec: number, nowMs
 }
 
 // Последний зафиксированный подход и отдых после него (для таймера).
-export function latestRest(session: WorkoutSession): { completedAt: string; restSec: number } | null {
+export function latestRest(
+  session: WorkoutSession,
+): { completedAt: string; restSec: number } | null {
   let latest: { completedAt: string; restSec: number } | null = null
   for (const ex of session.exercises) {
     const restSec = ex.plan?.restSec ?? 90
@@ -314,7 +467,13 @@ export function findLastSessionForDay(
   programDayId: string,
 ): WorkoutSession | undefined {
   return sessions
-    .filter((s) => !s.deletedAt && s.finishedAt && s.programId === programId && s.programDayId === programDayId)
+    .filter(
+      (s) =>
+        !s.deletedAt &&
+        s.finishedAt &&
+        s.programId === programId &&
+        s.programDayId === programDayId,
+    )
     .sort(byDateDesc)[0]
 }
 
