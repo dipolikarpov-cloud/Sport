@@ -902,9 +902,43 @@ function NoteEditor({
   onNote: (note: string) => void
 }) {
   const [text, setText] = useState(() => exercise.note ?? '')
+  const hasNote = exerciseHasNote(exercise)
+  const [editing, setEditing] = useState(false)
+
+  if (!editing && !hasNote) {
+    return (
+      <button type="button" className={styles.addNoteBtn} onClick={() => setEditing(true)}>
+        📝 Добавить заметку к упражнению
+      </button>
+    )
+  }
+
+  if (!editing) {
+    return (
+      <section className={styles.noteBox}>
+        <div className={styles.noteHead}>
+          <span className={styles.noteTitle}>📝 Заметка к упражнению</span>
+          <button type="button" className={styles.noteEditBtn} onClick={() => setEditing(true)}>
+            Изменить
+          </button>
+        </div>
+        {(exercise.tags?.length ?? 0) > 0 && (
+          <div className={styles.tagRow}>
+            {EXERCISE_TAG_ORDER.filter((t) => exercise.tags?.includes(t)).map((t) => (
+              <span key={t} className={`${styles.tag} ${styles.tagOn} ${styles[`tag_${t}`]}`}>
+                {EXERCISE_TAG_LABELS[t]}
+              </span>
+            ))}
+          </div>
+        )}
+        {exercise.note?.trim() && <p className={styles.lastNoteText}>{exercise.note.trim()}</p>}
+      </section>
+    )
+  }
+
   return (
     <section className={styles.noteBox}>
-      <span className={styles.noteTitle}>Заметка на следующий раз</span>
+      <span className={styles.noteTitle}>📝 Заметка к упражнению на следующий раз</span>
       <div className={styles.tagGrid}>
         {EXERCISE_TAG_ORDER.map((t) => {
           const on = exercise.tags?.includes(t) ?? false
@@ -925,12 +959,16 @@ function NoteEditor({
         className={styles.noteInput}
         rows={2}
         value={text}
+        autoFocus={!hasNote}
         placeholder="Например: последние повторы еле дожал / шло легко, можно больше"
         onChange={(e) => {
           setText(e.target.value)
           onNote(e.target.value)
         }}
       />
+      <Button full onClick={() => setEditing(false)}>
+        Готово
+      </Button>
     </section>
   )
 }
