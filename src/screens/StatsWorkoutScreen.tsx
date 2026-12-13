@@ -26,6 +26,7 @@ import {
 } from '../domain/stats'
 import { formatDateRu, todayLocalDate } from '../domain/date'
 import { formatDurationSec } from '../domain/workouts'
+import { EXERCISE_TAG_LABELS } from '../domain/labels'
 import { PHASE_COLORS, PHASE_LABELS } from '../domain/phases'
 import { PhaseLegend, PhasesCard } from '../features/stats/Phases'
 import { usePhases } from '../features/stats/usePhases'
@@ -421,6 +422,14 @@ function SessionRow({
                   <li key={s.id}>{setLabel(s)}</li>
                 ))}
             </ul>
+            {(!!ex.tags?.length || !!ex.note?.trim()) && (
+              <div className={styles.rowSub}>
+                💬{' '}
+                {[...(ex.tags ?? []).map((t) => EXERCISE_TAG_LABELS[t]), ex.note?.trim()]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </div>
+            )}
           </div>
         ))}
     </div>

@@ -123,6 +123,8 @@ export const sessionExerciseSchema = z.object({
   sets: z.array(performedSetSchema),
   skipped: z.boolean().optional(),
   replacedExerciseId: z.string().optional(),
+  note: z.string().optional(),
+  tags: z.array(z.enum(['up', 'keep', 'down', 'technique'])).optional(),
 })
 
 export const workoutSessionSchema = z.object({

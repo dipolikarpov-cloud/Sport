@@ -507,3 +507,114 @@
   font-size: 12px;
   color: var(--accent);
 }
+
+/* ---- Заметка к упражнению ---- */
+
+.exLastNote {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lastNote {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+}
+
+.lastNoteTitle,
+.noteTitle {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.lastNoteText {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.noteBox {
+  margin: 14px 0 4px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tagGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.tagGrid .tag {
+  padding: 8px 2px;
+  text-align: center;
+}
+
+.tag {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tagOn {
+  --tag-color: var(--accent);
+  border-color: var(--tag-color);
+  background: color-mix(in srgb, var(--tag-color) 18%, transparent);
+  color: color-mix(in srgb, var(--tag-color) 65%, var(--text));
+  font-weight: 600;
+}
+
+.tag_up {
+  --tag-color: var(--success);
+}
+
+.tag_keep {
+  --tag-color: var(--accent);
+}
+
+.tag_down {
+  --tag-color: var(--danger);
+}
+
+.tag_technique {
+  --tag-color: var(--warning);
+}
+
+.noteInput {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* меньше 16px — iOS зумит при фокусе */
+  resize: vertical;
+}

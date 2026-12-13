@@ -127,6 +127,9 @@ export interface PerformedSet {
   rpe?: number
 }
 
+// Быстрые метки «на следующий раз». up/keep/down взаимоисключающие, technique — отдельно.
+export type ExerciseTag = 'up' | 'keep' | 'down' | 'technique'
+
 export interface SessionExercise {
   id: string
   exerciseId: string
@@ -143,6 +146,8 @@ export interface SessionExercise {
   sets: PerformedSet[]
   skipped?: boolean
   replacedExerciseId?: string
+  note?: string // заметка себе к упражнению — видна на следующей тренировке
+  tags?: ExerciseTag[]
 }
 
 export interface WorkoutSession extends BaseRecord {

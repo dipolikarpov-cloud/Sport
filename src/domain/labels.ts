@@ -1,4 +1,4 @@
-import type { ActivityLevel, Level, NutritionMode, Sex } from './types'
+import type { ActivityLevel, ExerciseTag, Level, NutritionMode, Sex } from './types'
 
 export const SEX_LABELS: Record<Sex, string> = {
   male: 'Мужской',
@@ -26,3 +26,11 @@ export const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
   very_high: 'Очень высокая',
 }
 
+export const EXERCISE_TAG_LABELS: Record<ExerciseTag, string> = {
+  up: 'Повысить',
+  keep: 'Оставить',
+  down: 'Снизить',
+  technique: 'Техника',
+}
+
+export const EXERCISE_TAG_ORDER: ExerciseTag[] = ['up', 'keep', 'down', 'technique']
