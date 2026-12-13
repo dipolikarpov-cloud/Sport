@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   addExerciseToSession,
+  exerciseHasNote,
+  replaceSessionExercise,
+  setExerciseNote,
+  toggleExerciseTag,
   addExtraSet,
   buildSession,
   completeSet,
@@ -295,5 +299,46 @@ describe('запись без отдельного «старта»', () => {
     s = addExerciseToSession(s, 'b', 'B')
     s = removeSessionExercise(s, s.exercises[0].id)
     expect(s.exerciseIds).toEqual(['b'])
+  })
+})
+
+describe('заметка к упражнению', () => {
+  function oneExercise() {
+    const s = addExerciseToSession(
+      buildSession(undefined, undefined, () => 'x'),
+      'bench',
+      'Жим',
+    )
+    return { s, id: s.exercises[0].id }
+  }
+
+  it('метки повысить/оставить/снизить взаимоисключающие, техника — отдельно', () => {
+    const { s, id } = oneExercise()
+    let n = toggleExerciseTag(s, id, 'up')
+    n = toggleExerciseTag(n, id, 'technique')
+    n = toggleExerciseTag(n, id, 'keep')
+    expect(n.exercises[0].tags).toEqual(['technique', 'keep'])
+    n = toggleExerciseTag(n, id, 'keep')
+    n = toggleExerciseTag(n, id, 'technique')
+    expect(n.exercises[0].tags).toBeUndefined()
+  })
+
+  it('сохраняется при завершении, пустая заметка убирается', () => {
+    const { s, id } = oneExercise()
+    let n = updateSet(s, id, s.exercises[0].sets[0].id, { weightKg: 60, reps: 8 })
+    n = setExerciseNote(n, id, '  легко, можно больше  ')
+    n = toggleExerciseTag(n, id, 'up')
+    const done = finalizeSession(n)
+    expect(done.exercises[0].note).toBe('легко, можно больше')
+    expect(done.exercises[0].tags).toEqual(['up'])
+    expect(exerciseHasNote(done.exercises[0])).toBe(true)
+    const blank = finalizeSession(setExerciseNote(n, id, '   '))
+    expect(blank.exercises[0].note).toBeUndefined()
+  })
+
+  it('при замене упражнения заметка сбрасывается', () => {
+    const { s, id } = oneExercise()
+    const n = replaceSessionExercise(setExerciseNote(s, id, 'техника'), id, 'squat', 'Присед')
+    expect(n.exercises[0].note).toBeUndefined()
   })
 })

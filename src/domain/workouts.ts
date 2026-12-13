@@ -1,6 +1,7 @@
 import { getDeviceId, newId, nowIso } from './base'
 import { todayLocalDate } from './date'
 import type {
+  ExerciseTag,
   IntervalPlan,
   PerformedSet,
   Program,
@@ -261,6 +262,39 @@ export function skipSessionExercise(
   return mapExercise(session, sessionExerciseId, (ex) => ({ ...ex, skipped }))
 }
 
+// ---- Заметка и метки «на следующий раз» ----
+
+export function setExerciseNote(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+  note: string,
+): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => ({ ...ex, note: note || undefined }))
+}
+
+const DIRECTION_TAGS: ExerciseTag[] = ['up', 'keep', 'down']
+
+// Повторное нажатие снимает метку; «повысить/оставить/снизить» — одна из трёх.
+export function toggleExerciseTag(
+  session: WorkoutSession,
+  sessionExerciseId: string,
+  tag: ExerciseTag,
+): WorkoutSession {
+  return mapExercise(session, sessionExerciseId, (ex) => {
+    const cur = ex.tags ?? []
+    let next: ExerciseTag[]
+    if (cur.includes(tag)) next = cur.filter((t) => t !== tag)
+    else if (DIRECTION_TAGS.includes(tag))
+      next = [...cur.filter((t) => !DIRECTION_TAGS.includes(t)), tag]
+    else next = [...cur, tag]
+    return { ...ex, tags: next.length > 0 ? next : undefined }
+  })
+}
+
+export function exerciseHasNote(ex: SessionExercise): boolean {
+  return !!ex.note?.trim() || (ex.tags?.length ?? 0) > 0
+}
+
 export function replaceSessionExercise(
   session: WorkoutSession,
   sessionExerciseId: string,
@@ -273,6 +307,8 @@ export function replaceSessionExercise(
     exerciseNameSnapshot: newName,
     replacedExerciseId: ex.exerciseId,
     skipped: false,
+    note: undefined, // заметка относилась к прежнему упражнению
+    tags: undefined,
   }))
 }
 
@@ -365,6 +401,8 @@ export function finalizeSession(session: WorkoutSession, finishedAt = nowIso()):
     .map((ex) => ({
       ...ex,
       skipped: false,
+      note: ex.note?.trim() || undefined,
+      tags: ex.tags?.length ? ex.tags : undefined,
       sets: ex.sets
         .filter((s) => isEntryFilled(ex, s))
         .map((s, i) => ({ ...s, index: i, completedAt: s.completedAt ?? finishedAt })),

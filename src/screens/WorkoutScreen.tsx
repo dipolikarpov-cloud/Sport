@@ -30,6 +30,7 @@ import {
   completeRoundsUpTo,
   computeSessionStats,
   exerciseHasData,
+  exerciseHasNote,
   finalizeSession,
   findLastSessionForDay,
   isEntryFilled,
@@ -42,10 +43,14 @@ import {
   replaceSessionExercise,
   sessionHasData,
   setExerciseInterval,
+  setExerciseNote,
   setIntervalWeight,
+  toggleExerciseTag,
   updateSet,
 } from '../domain/workouts'
+import { EXERCISE_TAG_LABELS, EXERCISE_TAG_ORDER } from '../domain/labels'
 import type {
+  ExerciseTag,
   IntervalPlan,
   PerformedSet,
   Program,
@@ -481,6 +486,12 @@ function WorkoutEditor({
   const openEx = openIndex >= 0 ? session.exercises[openIndex] : undefined
   const title = workoutTitle(session)
 
+  function lastNoteFor(exerciseId: string): SessionExercise | undefined {
+    const w = others.find((x) => lastExerciseInSession(x, exerciseId))
+    const ex = w ? lastExerciseInSession(w, exerciseId) : undefined
+    return ex && exerciseHasNote(ex) ? ex : undefined
+  }
+
   const header = (
     <div className={styles.editorBar}>
       <button type="button" className={styles.barBtn} onClick={onCancel}>
@@ -574,6 +585,7 @@ function WorkoutEditor({
             key={ex.id}
             index={i}
             exercise={ex}
+            lastNote={lastNoteFor(ex.exerciseId)}
             onOpen={() => setOpenId(ex.id)}
             onMenu={() => setExMenu(ex)}
           />
@@ -628,11 +640,13 @@ function WorkoutEditor({
 function ExerciseRow({
   index,
   exercise,
+  lastNote,
   onOpen,
   onMenu,
 }: {
   index: number
   exercise: SessionExercise
+  lastNote?: SessionExercise
   onOpen: () => void
   onMenu: () => void
 }) {
@@ -658,6 +672,7 @@ function ExerciseRow({
           {(exercise.plan || exercise.interval) && (
             <span className={styles.exPlan}>{planText(exercise)}</span>
           )}
+          {lastNote && <span className={styles.exLastNote}>💬 {noteSummary(lastNote)}</span>}
         </span>
         <span className={styles.exStatus}>{status}</span>
       </button>
@@ -725,6 +740,7 @@ function ExerciseDetail({
             {lastEx?.interval ? formatIntervalResult(lastEx) : formatSets(lastSets)}
           </p>
         )}
+        {lastEx && exerciseHasNote(lastEx) && <LastNote exercise={lastEx} />}
       </div>
 
       <ModeSwitch
@@ -805,6 +821,12 @@ function ExerciseDetail({
         </>
       )}
 
+      <NoteEditor
+        exercise={exercise}
+        onToggleTag={(tag) => mutate((cur) => toggleExerciseTag(cur, exercise.id, tag))}
+        onNote={(note) => mutate((cur) => setExerciseNote(cur, exercise.id, note))}
+      />
+
       <div className={styles.navRow}>
         <Button variant="secondary" disabled={!onPrev} onClick={onPrev}>
           ‹ Предыдущее
@@ -841,6 +863,75 @@ function ExerciseDetail({
         />
       )}
     </div>
+  )
+}
+
+// ---- Заметка к упражнению ----
+
+function noteSummary(ex: SessionExercise): string {
+  const parts = (ex.tags ?? []).map((t) => EXERCISE_TAG_LABELS[t])
+  if (ex.note?.trim()) parts.push(ex.note.trim())
+  return parts.join(' · ')
+}
+
+function LastNote({ exercise }: { exercise: SessionExercise }) {
+  return (
+    <div className={styles.lastNote}>
+      <span className={styles.lastNoteTitle}>Заметка с прошлого раза</span>
+      {(exercise.tags?.length ?? 0) > 0 && (
+        <div className={styles.tagRow}>
+          {EXERCISE_TAG_ORDER.filter((t) => exercise.tags?.includes(t)).map((t) => (
+            <span key={t} className={`${styles.tag} ${styles.tagOn} ${styles[`tag_${t}`]}`}>
+              {EXERCISE_TAG_LABELS[t]}
+            </span>
+          ))}
+        </div>
+      )}
+      {exercise.note?.trim() && <p className={styles.lastNoteText}>{exercise.note.trim()}</p>}
+    </div>
+  )
+}
+
+function NoteEditor({
+  exercise,
+  onToggleTag,
+  onNote,
+}: {
+  exercise: SessionExercise
+  onToggleTag: (tag: ExerciseTag) => void
+  onNote: (note: string) => void
+}) {
+  const [text, setText] = useState(() => exercise.note ?? '')
+  return (
+    <section className={styles.noteBox}>
+      <span className={styles.noteTitle}>Заметка на следующий раз</span>
+      <div className={styles.tagGrid}>
+        {EXERCISE_TAG_ORDER.map((t) => {
+          const on = exercise.tags?.includes(t) ?? false
+          return (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={on}
+              className={`${styles.tag} ${on ? `${styles.tagOn} ${styles[`tag_${t}`]}` : ''}`}
+              onClick={() => onToggleTag(t)}
+            >
+              {EXERCISE_TAG_LABELS[t]}
+            </button>
+          )
+        })}
+      </div>
+      <textarea
+        className={styles.noteInput}
+        rows={2}
+        value={text}
+        placeholder="Например: последние повторы еле дожал / шло легко, можно больше"
+        onChange={(e) => {
+          setText(e.target.value)
+          onNote(e.target.value)
+        }}
+      />
+    </section>
   )
 }
 
