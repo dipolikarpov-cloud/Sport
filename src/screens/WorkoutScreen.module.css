@@ -545,7 +545,7 @@
 }
 
 .noteBox {
-  margin: 14px 0 4px;
+  margin: 18px 0 4px;
   padding: 12px;
   border-radius: 14px;
   background: var(--surface);
@@ -617,4 +617,45 @@
   font: inherit;
   font-size: 16px; /* меньше 16px — iOS зумит при фокусе */
   resize: vertical;
+}
+
+.addNoteBtn {
+  display: block;
+  width: 100%;
+  margin: 18px 0 4px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--border);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.noteHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.noteHead .noteTitle {
+  margin-bottom: 0;
+}
+
+.noteEditBtn {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.noteBox > button:last-child {
+  margin-top: 10px;
 }
