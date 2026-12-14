@@ -20,6 +20,15 @@ export function formatDateRu(dateStr: string): string {
   return `${d}.${m}.${y}`
 }
 
+const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
+
+// "YYYY-MM-DD" → «12 дек» (год — только если не текущий: «12 дек 2025»).
+export function formatDateShortRu(dateStr: string, today = todayLocalDate()): string {
+  const [y, m, d] = dateStr.split('-')
+  const base = `${Number(d)} ${MONTHS_SHORT[Number(m) - 1] ?? m}`
+  return y === today.slice(0, 4) ? base : `${base} ${y}`
+}
+
 // Полных лет на дату atDate (по умолчанию — сегодня, по локальному времени).
 export function ageOn(birthDate: string, atDate?: string): number {
   const birth = parseLocalDate(birthDate)

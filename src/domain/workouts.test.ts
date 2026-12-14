@@ -22,6 +22,7 @@ import {
   formatDurationSec,
   prefillSet,
   restRemainingSec,
+  previousMainSetHints,
 } from './workouts'
 import type { PerformedSet, Program, SessionExercise, WorkoutSession } from './types'
 
@@ -340,5 +341,46 @@ describe('заметка к упражнению', () => {
     const { s, id } = oneExercise()
     const n = replaceSessionExercise(setExerciseNote(s, id, 'техника'), id, 'squat', 'Присед')
     expect(n.exercises[0].note).toBeUndefined()
+  })
+})
+
+describe('подсказки по основным подходам', () => {
+  const p = program()
+  function doneWorkout(date: string, reps: (number | null)[], extra: number[] = []): WorkoutSession {
+    let s = buildSession(p, p.days[0], () => 'Жим', date, `${date}T10:00:00+03:00`)
+    const exId = s.exercises[0].id
+    for (const r of extra) {
+      s = addExtraSet(s, exId)
+      const last = s.exercises[0].sets[s.exercises[0].sets.length - 1]
+      s = updateSet(s, exId, last.id, { weightKg: 50, reps: r })
+    }
+    s.exercises[0].sets
+      .filter((x) => !x.isExtra)
+      .forEach((x, i) => {
+        if (reps[i] != null) s = updateSet(s, exId, x.id, { weightKg: 60, reps: reps[i] as number })
+      })
+    return finalizeSession(s, `${date}T11:00:00+03:00`)
+  }
+
+  it('дополнительные подходы не попадают в подсказки', () => {
+    const w = doneWorkout('2026-12-12', [10, 9, 8, 8], [6])
+    const h = previousMainSetHints([w], 'builtin:bench')
+    expect(Object.keys(h.work)).toEqual(['1', '2', '3', '4'])
+    expect(h.work[4].set.reps).toBe(8)
+  })
+
+  it('пропущенный подход берётся из более ранней тренировки, номера не сдвигаются', () => {
+    const old = doneWorkout('2026-12-08', [12, 11, 10, 9])
+    const last = doneWorkout('2026-12-12', [10, null, 8, null])
+    const h = previousMainSetHints([old, last], 'builtin:bench')
+    expect(h.work[1]).toMatchObject({ date: '2026-12-12', set: { reps: 10 } })
+    expect(h.work[2]).toMatchObject({ date: '2026-12-08', set: { reps: 11 } })
+    expect(h.work[3]).toMatchObject({ date: '2026-12-12', set: { reps: 8 } })
+    expect(h.work[4]).toMatchObject({ date: '2026-12-08', set: { reps: 9 } })
+  })
+
+  it('исключает текущую тренировку', () => {
+    const w = doneWorkout('2026-12-12', [10, 9, 8, 8])
+    expect(previousMainSetHints([w], 'builtin:bench', w.id).work).toEqual({})
   })
 })

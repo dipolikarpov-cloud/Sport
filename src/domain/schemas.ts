@@ -101,6 +101,7 @@ export const performedSetSchema = z.object({
   completedAt: iso.optional(),
   isExtra: z.boolean(),
   isWarmup: z.boolean().optional(),
+  setNo: z.number().int().positive().optional(),
   restSecPlanned: z.number().int().nonnegative().optional(),
   rpe: z.number().optional(),
 })

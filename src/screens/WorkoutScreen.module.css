@@ -375,9 +375,9 @@
 }
 
 .prevHint {
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .navRow {

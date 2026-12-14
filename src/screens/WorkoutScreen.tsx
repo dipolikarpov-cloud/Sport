@@ -20,7 +20,7 @@ import {
 } from '../db/repos/workoutsRepo'
 import { combineExercises, exerciseName } from '../domain/catalog'
 import type { CatalogExercise } from '../domain/catalog'
-import { formatDateRu, todayLocalDate } from '../domain/date'
+import { formatDateRu, formatDateShortRu, todayLocalDate } from '../domain/date'
 import { parseDecimalInput } from '../domain/parse'
 import {
   addExerciseToSession,
@@ -47,7 +47,9 @@ import {
   setIntervalWeight,
   toggleExerciseTag,
   updateSet,
+  previousMainSetHints,
 } from '../domain/workouts'
+import type { PrevSetHints, SetHint } from '../domain/workouts'
 import { EXERCISE_TAG_LABELS, EXERCISE_TAG_ORDER } from '../domain/labels'
 import type {
   ExerciseTag,
@@ -528,6 +530,7 @@ function WorkoutEditor({
           exercise={openEx}
           position={`${openIndex + 1} из ${session.exercises.length}`}
           lastSession={others.find((w) => lastExerciseInSession(w, openEx.exerciseId))}
+          hints={previousMainSetHints(others, openEx.exerciseId)}
           bodyweight={isBodyweight(openEx.exerciseId)}
           timer={timer && timer.sessionExerciseId === openEx.id ? timer : null}
           timerState={timer && timer.sessionExerciseId === openEx.id ? timerState : null}
@@ -684,6 +687,7 @@ function ExerciseDetail({
   exercise,
   position,
   lastSession,
+  hints,
   bodyweight,
   timer,
   timerState,
@@ -698,6 +702,7 @@ function ExerciseDetail({
   exercise: SessionExercise
   position: string
   lastSession: WorkoutSession | undefined
+  hints: PrevSetHints
   bodyweight: boolean
   timer: IntervalTimer | null
   timerState: IntervalState | null
@@ -712,14 +717,16 @@ function ExerciseDetail({
   const [menuFor, setMenuFor] = useState<PerformedSet | null>(null)
   const focusRefs = useRef<Record<string, HTMLInputElement | null>>({})
   const lastEx = lastSession ? lastExerciseInSession(lastSession, exercise.exerciseId) : undefined
-  const lastSets = lastEx ? performedSetsInOrder(lastEx).filter((s) => s.completedAt) : []
-  const lastWarm = lastSets.filter((s) => s.isWarmup)
-  const lastWork = lastSets.filter((s) => !s.isWarmup)
+  // В строке «В прошлый раз» — только основные подходы, без дополнительных.
+  const lastSets = lastEx
+    ? performedSetsInOrder(lastEx).filter((s) => s.completedAt && !s.isExtra)
+    : []
 
-  const warmTotal = exercise.sets.filter((s) => s.isWarmup).length
+  const warmTotal = exercise.sets.filter((s) => s.isWarmup && !s.isExtra).length
   const labelled = exercise.sets.map((s, i) => {
-    const n = exercise.sets.slice(0, i + 1).filter((x) => !!x.isWarmup === !!s.isWarmup).length
-    const prev = s.isWarmup ? lastWarm[n - 1] : lastWork[n - 1]
+    const kind = (x: PerformedSet) => (x.isExtra ? 'extra' : x.isWarmup ? 'warm' : 'work')
+    const n = exercise.sets.slice(0, i + 1).filter((x) => kind(x) === kind(s)).length
+    const prev = s.isExtra ? undefined : (s.isWarmup ? hints.warmup : hints.work)[n]
     return { set: s, n, prev }
   })
 
@@ -798,9 +805,11 @@ function ExerciseDetail({
               key={set.id}
               set={set}
               label={
-                set.isWarmup
-                  ? `Разминочный подход${warmTotal > 1 ? ` ${n}` : ''}`
-                  : `Рабочий подход ${n}`
+                set.isExtra
+                  ? `Дополнительный подход ${n}`
+                  : set.isWarmup
+                    ? `Разминочный подход${warmTotal > 1 ? ` ${n}` : ''}`
+                    : `Рабочий подход ${n}`
               }
               prev={prev}
               inputRef={(el) => {
@@ -987,7 +996,7 @@ function SetCard({
 }: {
   set: PerformedSet
   label: string
-  prev: PerformedSet | undefined
+  prev: SetHint | undefined
   inputRef: (el: HTMLInputElement | null) => void
   onChange: (patch: Partial<PerformedSet>) => void
   onMenu: () => void
@@ -1029,7 +1038,7 @@ function SetCard({
             ref={inputRef}
             inputMode="decimal"
             value={weight}
-            placeholder={prev?.weightKg != null ? numStr(prev.weightKg) : '—'}
+            placeholder={prev?.set.weightKg != null ? numStr(prev.set.weightKg) : '—'}
             onChange={(e) => {
               setWeight(e.target.value)
               const v = parseDecimalInput(e.target.value)
@@ -1042,7 +1051,7 @@ function SetCard({
           <input
             inputMode="numeric"
             value={reps}
-            placeholder={prev?.reps != null ? String(prev.reps) : '—'}
+            placeholder={prev?.set.reps != null ? String(prev.set.reps) : '—'}
             onChange={(e) => {
               const clean = e.target.value.replace(/\D/g, '')
               setReps(clean)
@@ -1064,11 +1073,8 @@ function SetCard({
           />
         </label>
       </div>
-      {prev && (
-        <div className={styles.prevHint}>
-          В прошлый раз: {prev.weightKg != null ? `${numStr(prev.weightKg)} кг × ` : ''}
-          {prev.reps ?? '—'}
-        </div>
+      {prev && !filled && (
+        <div className={styles.prevHint}>результат за {formatDateShortRu(prev.date)}</div>
       )}
     </div>
   )
