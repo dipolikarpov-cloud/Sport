@@ -121,8 +121,9 @@ export interface PerformedSet {
   durationSec?: number
   restSecActual?: number
   completedAt?: string // нет = подход ещё не выполнен (черновик/плановая строка)
-  isExtra: boolean
+  isExtra: boolean // добавлен сверх плана («+ Подход») — в подсказки следующих тренировок не идёт
   isWarmup?: boolean
+  setNo?: number // номер основного подхода (рабочего или разминочного) по плану; у дополнительных нет
   restSecPlanned?: number // отдых после этого подхода по программе
   rpe?: number
 }

@@ -403,7 +403,7 @@ export function finalizeSession(session: WorkoutSession, finishedAt = nowIso()):
       skipped: false,
       note: ex.note?.trim() || undefined,
       tags: ex.tags?.length ? ex.tags : undefined,
-      sets: ex.sets
+      sets: (ex.interval ? ex.sets : numberMainSets(ex.sets))
         .filter((s) => isEntryFilled(ex, s))
         .map((s, i) => ({ ...s, index: i, completedAt: s.completedAt ?? finishedAt })),
     }))
@@ -470,6 +470,57 @@ export function latestRest(
     }
   }
   return latest
+}
+
+// ---- Основные и дополнительные подходы ----
+
+// Проставить номера основных подходов (разминочные и рабочие считаются отдельно)
+// до того, как пустые подходы отбросятся: пропущенный подход не сдвигает номера следующих.
+export function numberMainSets(sets: PerformedSet[]): PerformedSet[] {
+  let warm = 0
+  let work = 0
+  return sets.map((s) => {
+    if (s.isExtra) return s
+    const setNo = s.isWarmup ? ++warm : ++work
+    return { ...s, setNo }
+  })
+}
+
+export interface SetHint {
+  set: PerformedSet
+  date: string
+}
+
+export interface PrevSetHints {
+  warmup: Record<number, SetHint>
+  work: Record<number, SetHint>
+}
+
+// Подсказки «прошлого раза» по каждому основному подходу: для подхода № n берётся
+// последняя тренировка, где этот подход был сделан. Дополнительные подходы не учитываются.
+export function previousMainSetHints(
+  sessions: WorkoutSession[],
+  exerciseId: string,
+  excludeSessionId?: string,
+): PrevSetHints {
+  const hints: PrevSetHints = { warmup: {}, work: {} }
+  const ordered = sessions
+    .filter((s) => !s.deletedAt && s.finishedAt && s.id !== excludeSessionId)
+    .sort(byDateDesc)
+  for (const session of ordered) {
+    const ex = lastExerciseInSession(session, exerciseId)
+    if (!ex || ex.interval) continue
+    let warm = 0
+    let work = 0
+    for (const s of performedSetsInOrder(ex)) {
+      if (!s.completedAt || s.isExtra) continue
+      const ordinal = s.isWarmup ? ++warm : ++work
+      const no = s.setNo ?? ordinal // старые записи — без номера, по порядку
+      const bucket = s.isWarmup ? hints.warmup : hints.work
+      if (!bucket[no]) bucket[no] = { set: s, date: session.date }
+    }
+  }
+  return hints
 }
 
 // ---- Поиск «прошлого раза» ----
